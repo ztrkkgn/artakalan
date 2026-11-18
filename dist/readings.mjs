@@ -1,5 +1,29 @@
 export const readings = [
   {
+    id: "metin-kacan",
+    author: "Metin Kaçan",
+    work: "Ağır Roman",
+    passage: "Kolera’da kapı önü ve pencere · Metis Yayınları’nın yayımladığı pasaj",
+    url: "https://www.metiskitap.com/catalog/book/4920",
+    note: "Kolera’da dükkânların önünde sohbete katılanlarla sokağı korkuyla pencereden izleyenler aynı paragrafa girer. Sokağın nasıl göründüğü, kimin pencerenin hangi tarafında durduğuna bağlıdır.",
+  },
+  {
+    id: "kucuk-iskender",
+    author: "küçük İskender",
+    work: "İskender’i Ben Öldürmedim",
+    passage: "“gemi” · Can Yayınları önizlemesi, s. 19–21",
+    url: "https://www.canyayinlari.com/Uploads/Docs/119810/9789750745744.pdf#page=19",
+    note: "Şiir, Nuh’un gemisini kıyıda kalanlara gösterir. Kurtuluş anlatısına dışarıdan bakınca, kimin içeri alındığı şiirin asıl sorusu olur.",
+  },
+  {
+    id: "mondo-trasho",
+    author: "Esat Cavit Başak",
+    work: "Mondo Trasho üzerine söyleşi",
+    passage: "Fotokopiyle çoğaltılan çizgi roman karesi · 1+1 Express",
+    url: "https://birartibir.org/fanzin-bir-orgutlenme-bicimidir/",
+    note: "Başak, bir çizgi romandaki ara katı fotokopiyle çoğaltıp kısa bir atlayışı gökdelen yüksekliğine çıkarır. Bir hareket tekrarlandığında, ilkinde sıradan görünen şeyin ölçüsü değişir.",
+  },
+  {
     id: "yunus-emre",
     author: "Yunus Emre",
     work: "Geldi Geçti Ömrüm Benim",
