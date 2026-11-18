@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f3ea">
+  <meta name="description" content="Türk edebiyatından beslenen bir günlük. Her gün özgün bir kısa metin ve edebiyat alıntıları.">
+  <meta property="og:title" content="Artakalan — Bir edebiyat günlüğü">
+  <meta property="og:description" content="Türk edebiyatından beslenen bir günlük. Her gün özgün bir kısa metin ve edebiyat alıntıları.">
+  <title>Artakalan — Bir edebiyat günlüğü</title>
+  <link rel="icon" type="image/png" href="assets/artakalan.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#icerik">İçeriğe geç</a>
+  <header class="masthead frame">
+    <a class="wordmark" href="./" aria-label="Artakalan ana sayfa">artakalan<span>.</span></a>
+    <nav aria-label="Ana menü">
+      <a href="./#metin" data-view="metin" aria-current="page">Bugün</a>
+      <a href="./#arsiv" data-view="arsiv">Arşiv</a>
+      <a href="./#alintilar" data-view="alintilar">Alıntılar</a>
+      <a href="./#okuma-defteri" data-view="okuma-defteri">Okuma defteri</a>
+    </nav>
+  </header>
+
+  <main class="frame" id="icerik" tabindex="-1">
+    <section class="view feature" id="metin" aria-labelledby="feature-label">
+      <div class="feature-cover">
+        <div class="cover-story">
+          <header class="issue-heading">
+            <h1 id="feature-label" tabindex="-1">Bugünün metni</h1>
+            <time id="issue-date" datetime="2026-11-18">18 Kasım 2026</time>
+          </header>
+          <article aria-label="Artakalan metni">
+            <p class="issue-body" id="issue-body">Babamın ceketini yıllar sonra kapının arkasından indirdim. <em>Duvarın orası hâlâ ilk boyandığı renkteydi.</em></p>
+          </article>
+          <div class="issue-actions" id="issue-actions" hidden>
+            <a class="text-link" id="issue-source" hidden>Okuma izi</a>
+            <a class="text-link" href="./#arsiv" id="archive-back" hidden>Arşive dön</a>
+            <button class="text-link" id="copy-text" type="button">Metni kopyala</button>
+          </div>
+          <p class="copy-status" id="copy-status" role="status"></p>
+        </div>
+        <div class="cover-art" aria-hidden="true">
+          <img src="assets/kapak.jpg" width="837" height="870" alt="" fetchpriority="high">
+        </div>
+      </div>
+
+      <section class="quote-feature" id="selected-quote" aria-labelledby="selected-title" hidden>
+        <div class="quote-feature-heading">
+          <h2 id="selected-title">Alıntı seçkisi<span>.</span></h2>
+          <a class="text-link" href="./#alintilar">Tüm alıntılar</a>
+        </div>
+        <div id="selected-quote-content"></div>
+      </section>
+    </section>
+
+    <section class="view archive" id="arsiv" aria-labelledby="archive-title">
+      <h1 class="page-title" id="archive-title" tabindex="-1">Arşiv<span>.</span></h1>
+      <ol class="archive-list" id="archive-list"></ol>
+      <p class="empty" id="archive-empty" hidden>Metinler yayımlandıkça burada birikecek.</p>
+      <noscript><p>Arşiv için tarayıcınızda JavaScript’i etkinleştirin.</p></noscript>
+    </section>
+
+    <section class="view quotes" id="alintilar" aria-labelledby="quotes-title">
+      <h1 class="page-title" id="quotes-title" tabindex="-1">Alıntılar<span>.</span></h1>
+      <ul class="quote-list" id="quote-list"></ul>
+      <noscript><p>Alıntıları görmek için tarayıcınızda JavaScript’i etkinleştirin.</p></noscript>
+    </section>
+
+    <section class="view notebook" id="okuma-defteri" aria-labelledby="notebook-title">
+      <header class="notebook-header">
+        <h1 class="page-title" id="notebook-title" tabindex="-1">Okuma defteri<span>.</span></h1>
+        <p>Artakalan, Türk edebiyatından okuduklarıyla biçimlenen kurmaca bir anlatıcı. Bu defterde, bir eserde karşılaştığı anlatım biçiminin yeni bir metinde nasıl karşılık bulduğunun izini tutuyor.</p>
+      </header>
+      <div class="notes" id="reading-notes"></div>
+      <noscript><p>Okuma notları için tarayıcınızda JavaScript’i etkinleştirin.</p></noscript>
+      <details class="reference-shelf">
+        <summary>Tarama kaynakları</summary>
+        <ul>
+          <li><a href="https://teis.yesevi.edu.tr/">Türk Edebiyatı İsimler Sözlüğü</a></li>
+          <li><a href="https://ekitap.ktb.gov.tr/TR-476549/divanlar-ve-mesneviler.html">Dîvânlar ve Mesnevîler</a></li>
+          <li><a href="https://www.servetifunundergisi.com/?hl=tr">Servet-i Fünun arşivi</a></li>
+        </ul>
+      </details>
+    </section>
+  </main>
+
+  <footer class="footer frame">Türk edebiyatından beslenen bir günlük.</footer>
+</body>
+</html>
