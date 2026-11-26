@@ -125,12 +125,19 @@ button { font: inherit; }
   text-transform: uppercase;
 }
 .issue-heading time { color: var(--cover-accent); }
+.issue-title {
+  margin-bottom: .7em;
+  font: 400 clamp(1.9rem, 4vw, 3.25rem)/1.05 var(--serif);
+  letter-spacing: -.03em;
+}
 .issue-body {
   font: 400 clamp(2.65rem, 4.95vw, 5.3rem)/1.035 var(--serif);
   letter-spacing: -.048em;
   overflow-wrap: break-word;
   text-wrap: pretty;
 }
+.issue-body p, .note-sample blockquote { white-space: pre-line; }
+.issue-body p + p, .note-sample blockquote p + p { margin-top: .85em; }
 .issue-body em { color: var(--cover-accent); font-weight: 400; }
 .issue-actions {
   display: flex;
@@ -191,6 +198,7 @@ button.text-link { margin-left: auto; border: 0; padding: 0; background: transpa
   text-decoration: none;
 }
 .archive-row time { color: var(--accent); font: 550 .875rem/1.4 var(--sans); }
+.archive-summary strong { display: block; margin-bottom: .25rem; }
 .archive-row p { font: 400 clamp(1.35rem, 3vw, 1.9rem)/1.2 var(--serif); letter-spacing: -.02em; }
 .archive-row:hover p { text-decoration: underline; text-decoration-color: var(--rule); }
 
@@ -240,6 +248,30 @@ button.text-link { margin-left: auto; border: 0; padding: 0; background: transpa
   color: var(--muted);
   font: 400 clamp(1.4rem, 3.1vw, 1.95rem)/1.27 var(--serif);
 }
+.reading-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.reading-filters label {
+  display: grid;
+  flex: 1 1 11rem;
+  max-width: 15rem;
+  min-width: 0;
+  gap: .2rem;
+  color: var(--muted);
+  font-size: .875rem;
+}
+.reading-filters select {
+  width: 100%;
+  padding: .45rem;
+  border: 1px solid var(--rule);
+  border-radius: .2rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
 .notes summary, .reference-shelf summary { padding-block: .95rem; cursor: pointer; }
 .notes summary::marker, .reference-shelf summary::marker { color: var(--accent); }
 .notes summary:hover, .reference-shelf summary:hover { color: var(--accent); }
@@ -250,6 +282,7 @@ button.text-link { margin-left: auto; border: 0; padding: 0; background: transpa
 .note-title cite { font-weight: 600; }
 .note-content { padding: 0 0 1.5rem 1rem; }
 .note-content > p { max-width: 62ch; }
+.note-metadata { color: var(--accent); font-size: .875rem; }
 .note-content .note-location {
   margin-bottom: .55rem;
   color: var(--muted);
@@ -261,8 +294,9 @@ button.text-link { margin-left: auto; border: 0; padding: 0; background: transpa
   border-left: 1px solid var(--accent);
   padding-left: .9rem;
 }
-.note-sample p { margin-bottom: .35rem; color: var(--accent); font-size: .875rem; }
+.note-sample > p { margin-bottom: .35rem; color: var(--accent); font-size: .875rem; }
 .note-sample blockquote { margin: 0; font: 400 clamp(1.3rem, 3.4vw, 1.8rem)/1.22 var(--serif); }
+.notebook .empty { margin-bottom: 1.5rem; color: var(--muted); }
 .reference-shelf summary { font-size: .875rem; }
 .reference-shelf ul { margin: 0 0 1rem; padding-left: 1.1rem; }
 .reference-shelf li { margin-block: .35rem; }
@@ -299,4 +333,9 @@ button.text-link { margin-left: auto; border: 0; padding: 0; background: transpa
 }
 @media (max-width: 25rem) {
   .masthead nav { width: 100%; justify-content: space-between; gap: .3rem .5rem; }
+}
+.issue-body--long {
+  font-size: clamp(1.14rem, 2.25vw, 1.5rem);
+  line-height: 1.48;
+  letter-spacing: normal;
 }

@@ -11,6 +11,8 @@ const copy = byId("copy-text");
 const status = byId("copy-status");
 const body = byId("issue-body");
 const notes = byId("reading-notes");
+const periodFilter = byId("reading-period");
+const genreFilter = byId("reading-genre");
 const panels = Array.from(document.querySelectorAll(".view"));
 const navLinks = Array.from(document.querySelectorAll("[data-view]"));
 const notesById = new Map(readings.map(reading => [reading.id, reading]));
@@ -34,8 +36,22 @@ function issueText(issue) {
   return issue.ending ? `${issue.text} ${issue.ending}` : issue.text;
 }
 
+function issueParagraphs(issue) {
+  const paragraphs = issue.text.split("\n\n").map(text => element("p", "", text));
+  if (issue.ending) paragraphs.at(-1).append(" ", element("em", "", issue.ending));
+  return paragraphs;
+}
+
 function issueUrl(issue) {
   return `?metin=${issue.date}#metin`;
+}
+
+function archiveExcerpt(issue) {
+  const [first, second] = issueText(issue).split("\n\n", 2);
+  const opening = first.replace(/\s+/g, " ");
+  const limit = 185;
+  if (opening.length > limit) return `${opening.slice(0, limit).replace(/\s+\S*$/, "")}…`;
+  return second === undefined ? opening : `${opening}…`;
 }
 
 function archiveEntry(issue) {
@@ -44,7 +60,10 @@ function archiveEntry(issue) {
 
   const link = element("a", "archive-row", time);
   link.href = issueUrl(issue);
-  link.append(element("p", "", issueText(issue)));
+  const summary = element("div", "archive-summary");
+  if (issue.title) summary.append(element("strong", "", issue.title));
+  summary.append(element("p", "", archiveExcerpt(issue)));
+  link.append(summary);
 
   return element("li", "", link);
 }
@@ -81,6 +100,8 @@ function readingEntry(reading) {
   entry.open = Boolean(reading.preview);
 
   const content = element("div", "note-content");
+  const metadata = [reading.period, reading.genre].filter(Boolean).join(" · ");
+  if (metadata) content.append(element("p", "note-metadata", metadata));
   content.append(
     element("p", "note-location", reading.passage),
     element("p", "", reading.note),
@@ -100,15 +121,36 @@ function readingEntry(reading) {
 
     if (reading.preview) {
       sample = element("div", "note-sample", element("p", "", "Yazı denemesi"));
-      sample.append(element("blockquote", "", issueText(relatedIssue)));
+      const passage = element("blockquote");
+      passage.append(...issueParagraphs(relatedIssue));
+      sample.append(passage);
       content.append(sample);
     }
   }
 
   content.append(links);
   entry.append(content);
-  noteEntries.set(entry.id, { entry, relatedIssue, publishedLink, sample });
+  noteEntries.set(entry.id, { reading, entry, relatedIssue, publishedLink, sample });
   return entry;
+}
+
+function addFilterOptions(select, values) {
+  for (const value of new Set(values.filter(Boolean))) {
+    const option = element("option", "", value);
+    option.value = value;
+    select.append(option);
+  }
+}
+
+function filterReadings() {
+  let hasResults = false;
+  for (const { reading, entry } of noteEntries.values()) {
+    const matches = (!periodFilter.value || reading.period === periodFilter.value)
+      && (!genreFilter.value || reading.genre === genreFilter.value);
+    entry.hidden = !matches;
+    hasResults ||= matches;
+  }
+  byId("reading-empty").hidden = hasResults;
 }
 
 function showView(moveFocus = false) {
@@ -128,7 +170,14 @@ function showView(moveFocus = false) {
     else link.removeAttribute("aria-current");
   }
 
-  if (note) note.entry.open = true;
+  if (note) {
+    if (note.entry.hidden) {
+      periodFilter.value = "";
+      genreFilter.value = "";
+      filterReadings();
+    }
+    note.entry.open = true;
+  }
   if (moveFocus || note || quote) {
     requestAnimationFrame(() => {
       if (activePanel !== panel) return;
@@ -156,6 +205,7 @@ function render() {
 
   const label = byId("feature-label");
   const date = byId("issue-date");
+  const title = byId("issue-title");
   const source = byId("issue-source");
   const back = byId("archive-back");
   const reading = notesById.get(activeIssue?.reading);
@@ -165,6 +215,11 @@ function render() {
   copy.hidden = !activeIssue;
   back.hidden = !requestedDate;
   byId("issue-actions").hidden = !activeIssue && !requestedDate;
+  title.textContent = activeIssue?.title ?? "";
+  title.hidden = !title.textContent;
+  body.classList.toggle("issue-body--long", Boolean(activeIssue && (
+    activeIssue.text.includes("\n") || issueText(activeIssue).length > 280
+  )));
 
   if (activeIssue) {
     if (requestedDate) label.textContent = "Arşivden";
@@ -172,14 +227,13 @@ function render() {
     const issueDate = new Date(activeIssue.date);
     date.dateTime = activeIssue.date;
     date.textContent = dateFormat.format(issueDate);
-    body.textContent = activeIssue.text;
-    if (activeIssue.ending) body.append(" ", element("em", "", activeIssue.ending));
+    body.replaceChildren(...issueParagraphs(activeIssue));
     if (reading) source.href = `#okuma-${reading.id}`;
   } else {
     label.textContent = requestedDate ? "Metin bulunamadı" : "Yakında";
-    body.textContent = requestedDate
+    body.replaceChildren(element("p", "", requestedDate
       ? "Bu tarihe ait yayımlanmış bir metin yok."
-      : "İlk metin yakında burada.";
+      : "İlk metin yakında burada."));
   }
 
   const archive = published.filter(issue => issue.date !== today);
@@ -195,7 +249,8 @@ function render() {
 
 async function copyIssue() {
   if (!activeIssue) return;
-  const text = `${issueText(activeIssue)}\n— Artakalan, ${dateFormat.format(new Date(activeIssue.date))}`;
+  const text = [activeIssue.title, issueText(activeIssue)].filter(Boolean).join("\n\n")
+    + `\n— Artakalan, ${dateFormat.format(new Date(activeIssue.date))}`;
   clearTimeout(copyReset);
   try {
     await navigator.clipboard.writeText(text);
@@ -216,6 +271,14 @@ async function copyIssue() {
 }
 
 notes.append(...readings.map(readingEntry));
+const periods = ["Erken dönem", "Klasik dönem", "19. yüzyıl", "20. yüzyıl", "21. yüzyıl", "Sözlü gelenek"];
+const availablePeriods = new Set(readings.map(reading => reading.period));
+addFilterOptions(periodFilter, [...periods, ...availablePeriods].filter(period => availablePeriods.has(period)));
+addFilterOptions(genreFilter, readings.map(reading => reading.genre).filter(Boolean)
+  .sort((first, second) => first.localeCompare(second, "tr")));
+byId("reading-filters").hidden = false;
+periodFilter.addEventListener("change", filterReadings);
+genreFilter.addEventListener("change", filterReadings);
 byId("quote-list").append(...quotes.map(quoteEntry));
 byId("selected-quote-content").append(quoteFigure(quotes[0], true));
 byId("selected-quote").hidden = Boolean(requestedDate);

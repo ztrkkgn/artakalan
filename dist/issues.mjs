@@ -70,17 +70,21 @@ export const issues = [
   {
     date: "2026-11-27",
     theme: "Ev",
-    text: "Ev sahibi evi boşaltmamızı istediği gün kiraz ağacı ilk meyvesini verdi. Çocuklara çekirdeklerini saklamalarını söyledim.",
+    title: "Bahçe anahtarı",
+    text: "Taşınacağımız sabah Meryem mutfak penceresinden bir çay tabağı uzattı. Boş sandım. Üstünde altı muşmula, bir de bahçe kapısının anahtarı vardı. Anahtarı zarfın içine koyacaktık. Muşmulaların üçünü, kamyonu beklemek için kaldırıma sandalye çıkaran çocuklar yedi. Birini Meryem’in ağzına tuttum. Bandın ucunu iki eliyle çekiyordu.\n\nYeni evde ilk akşam çamaşır makinesi sallandı. Meryem makinenin bir ayağının altına çay tabağını sürüp düğmeye bastı. Karşısında yere oturmuş, tabağın ince çatlağı büyüyecek mi diye bakıyordu.",
   },
   {
     date: "2026-11-28",
     theme: "Geçim",
-    text: "Annem ikinci el paltonun cebinde bir alışveriş listesi buldu. Kendi alamadıklarının yanına onu da astı.",
+    title: "İç cep",
+    text: "Sol dış cep: iki düğme, otobüs fişi.\nSağ dış cep: boş.\nİç cep: yarım limon, bir çay kaşığı.\n\nTamir için bırakılan paltoların ceplerini böyle kaydediyoruz. Salı günü kaşığın sahibini aradım. Limonu atarsın, dedi. Kaşığı alma. Kendisi sabahları çayını karıştırıp kaşığı oraya koyuyormuş. Sonra cebin dibine limon suyu geçiyor mu diye sordu. Dikişi söküp astarı değiştirdim. İç cebi aynı kaşığı koyup eliyle bulabileceği yere diktim.",
+    reading: "guzide-sabri",
   },
   {
     date: "2026-11-29",
     theme: "Şehir",
-    text: "Sabah erkenden çıkıp bütün şehri yürüdüm. Kimsenin beni beklemediğini ilk kez acele etmeden düşündüm.",
+    title: "Çay yarıda",
+    text: "Yokuşta önümde bastonuyla yürüyen adam her kapıda azıcık duruyordu. Ben arkamdan gelenlere yer açayım derken onun önüne geçtim. Az sonra dükkânı açmak için çömelmiş bir kadın bana sokağın başından beri bir şey anlatır gibi baktı. Arkama dönünce, “Babanız çayını burada unuttu,” dedi. Adam yetişti, bardağı kadının elinden aldı. Kadın boş tabak getirmeye gidince adamla birlikte kepenk kalkana kadar bekledim.",
   },
   {
     date: "2026-11-30",
@@ -149,6 +153,34 @@ export const issues = [
     theme: "Aile",
     text: "İşe girdiğim gün annem gömleğimi ütüledi. Kovulduğum gün yine ütüledi. Bu kez sandalyeme asıp “Yarın geç kalk,” dedi.",
     reading: "halit-ziya",
+  },
+  {
+    date: "2026-12-11",
+    theme: "Şehir",
+    title: "Kestirme",
+    text: "Ulus’ta halin arkasından yukarıya iki yol çıkar. Merdivenli olanı yüz on dört adımda yürüdüm. Ters yönde sayan bir çocuk yüz dokuz dedi. Boylarımızı karşılaştırdık, ondan kısaymışım. Meğer merdivenin son on basamağını ikişer inmiş.\n\nÖbür yol nalburun önünden dolanıyor. Nalbur, kapısının önündeki somun kutularını saat on birde içeri alıyor ki pazarcı arabaları dönüşü tamamlayabilsin. İlk seferinde dükkânı kapatıyor sandım. İkinci seferinde arabaların geçmesini beklerken bir adam geldi, cebinden bir vida çıkardı. Nalbur vidayı tezgâha yan yatırdı. İkisi başlarını aynı hizaya indirip vidanın dişlerini saymaya başladılar.",
+    reading: "evliya-celebi",
+  },
+  {
+    date: "2026-12-12",
+    theme: "Aile",
+    title: "Ses gelmiyor",
+    text: "— Ses geliyor mu, anne?\n— Geliyor, zile bastım.\n— Zile basma. Telefonu kulağına koy.\n— Koyamıyorum, kulağını göstermişsin üstüne çizgi çekmişsin.\n— O benim kulağım değil, mikrofon. Üstüne bir kere dokun.\n— Üstüne dokununca kırmızı gidiyor.\n— Tamam işte, şimdi seni duyuyorum.\n\nAnnesi, masaya bıraktığı telefonun çevresinden dolanıp mutfak penceresini açtı.\n\n— Otur biraz, dedi.\n— Oturuyorum zaten.\n— Pencereni de aç. Burada çocuklar top oynuyor. Orada ne sesi var?\n\nOğlu bilgisayarı kapattı. Bir süre ikisi de kendi odalarının dışını dinlediler. Merdivenden biri ağır ağır çıkıyordu. İkisi de önce kendi apartmanlarında sandı.",
+    reading: "karagoz-muhavere",
+  },
+  {
+    date: "2026-12-13",
+    theme: "Hafıza",
+    title: "Eşik",
+    text: "Kız, geceleri mutfağa su içmeye giderken koridordaki altıncı karoya basmazdı. O karo oynar, ayak kalkınca bir kez daha ses çıkarırdı. Babaanne sesin ikincisinde uyanırdı. İlkini evin kendi sesi sayardı herhâlde.\n\nKırk yıl sonra, evi satın alan kadın kapıyı açtığında içeride iki işçi mutfak dolabını söküyordu. Rafın altından teneke bir şeker kutusu çıktı. Kadın kutuyu uzattı, “Sizin olabilir,” dedi. İçinde mobilyacı fişleri vardı. Tarihler evden taşındığımız yıldan sonraydı.\n\nBen gene de kutuyu açıp kapadım. Teneke tenekeye sürtününce işçilerden biri mutfaktan “Efendim?” diye seslendi. Elimi kaldırdım, sanki beni görebilirmiş gibi.",
+    reading: "halide-edib",
+  },
+  {
+    date: "2026-12-14",
+    theme: "Vardiya",
+    title: "İlk seferden önce",
+    text: "— Camı niye açık tutuyorsunuz?\n— Buğuyu alsın diye. Isıtıcıyı açınca bana yarıyor ama arkadaki camlar hemen kör oluyor. İlk seferde altı yolcu var. Biri her sabah inerken poşetini göğsüne bastırıyor. Bir kere kapının koluna asılı kalmış.\n\n— Hep aynı yerde mi iniyor?\n— Eskiden fırının önünde. Şimdi iki durak erken iniyor.\n\nAyakkabısının altıyla paspastaki küçük taşları kapıya doğru süpürdü. İlk yolcu gelince anahtarı çevirdi. Kadının kucağında içi buğulanmış şeffaf bir poşet vardı. Yan koltuğa bıraktı. Şoför elini arkaya uzatıp kapanmayan pencereyi kendi tarafından çekti. Yolcunun elinde poşetin kulplarından kalmış iki çizgi vardı.",
+    reading: "suat-dervis-roportaj",
   },
 ];
 

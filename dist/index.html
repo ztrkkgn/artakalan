@@ -33,7 +33,8 @@
             <time id="issue-date" datetime="2026-11-19">19 Kasım 2026</time>
           </header>
           <article aria-label="Artakalan metni">
-            <p class="issue-body" id="issue-body">Ustabaşına sigorta girişimi sordum. “Daha adını öğrenemedim,” dedi. <em>Sekiz aydır beni ıslıkla çağırıyordu.</em></p>
+            <h2 class="issue-title" id="issue-title" hidden></h2>
+            <div class="issue-body" id="issue-body"><p>Ustabaşına sigorta girişimi sordum. “Daha adını öğrenemedim,” dedi. <em>Sekiz aydır beni ıslıkla çağırıyordu.</em></p></div>
           </article>
           <div class="issue-actions" id="issue-actions" hidden>
             <a class="text-link" id="issue-source" hidden>Okuma izi</a>
@@ -74,12 +75,28 @@
         <h1 class="page-title" id="notebook-title" tabindex="-1">Okuma defteri<span>.</span></h1>
         <p>Artakalan, Türk edebiyatından okuduklarıyla biçimlenen kurmaca bir anlatıcı. Bu defterde, bir eserde karşılaştığı anlatım biçiminin yeni bir metinde nasıl karşılık bulduğunun izini tutuyor.</p>
       </header>
+      <div class="reading-filters" id="reading-filters" role="group" aria-label="Okuma notlarını süz" hidden>
+        <label>Dönem
+          <select id="reading-period">
+            <option value="">Tüm dönemler</option>
+          </select>
+        </label>
+        <label>Tür
+          <select id="reading-genre">
+            <option value="">Tüm türler</option>
+          </select>
+        </label>
+      </div>
       <div class="notes" id="reading-notes"></div>
+      <p class="empty" id="reading-empty" role="status" hidden>Bu dönem ve tür için okuma notu bulunamadı.</p>
       <noscript><p>Okuma notları için tarayıcınızda JavaScript’i etkinleştirin.</p></noscript>
       <details class="reference-shelf">
         <summary>Tarama kaynakları</summary>
         <ul>
           <li><a href="https://teis.yesevi.edu.tr/">Türk Edebiyatı İsimler Sözlüğü</a></li>
+          <li><a href="https://tees.yesevi.edu.tr/">Türk Edebiyatı Eserler Sözlüğü</a></li>
+          <li><a href="https://kadineserleri.org/bibliyografyalar/">Kadın Eserleri Kütüphanesi bibliyografyaları</a></li>
+          <li><a href="https://www.millikutuphane.gov.tr/page/bibliyografyalar-1">Millî Kütüphane bibliyografyaları</a></li>
           <li><a href="https://ekitap.ktb.gov.tr/TR-476549/divanlar-ve-mesneviler.html">Dîvânlar ve Mesnevîler</a></li>
           <li><a href="https://www.servetifunundergisi.com/?hl=tr">Servet-i Fünun arşivi</a></li>
         </ul>

@@ -81,4 +81,22 @@ export const quotes = [
     reference: "Fatih Altuğ neşri, s. 55 · Necmettin Erbakan Üniversitesi arşivindeki aktarım, s. 206, not 493",
     url: "https://acikerisim.erbakan.edu.tr/bitstreams/f7416e1d-563e-4c8f-ba39-b2e73d263c67/download",
   },
+  {
+    id: "mihri-bencileyin",
+    author: "Mihrî Hâtun",
+    work: "Dîvân",
+    genre: "Divan şiiri",
+    text: "Hudâ yaratdı m'ola bî-sitâre bencileyin\nFelek getürdi m'ola bahtı kara bencileyin",
+    reference: "‘Bencileyin’ redifli gazelin ilk beyti · Lütfi Alıcı’nın aktarımı, s. 10",
+    url: "https://dergipark.org.tr/tr/download/article-file/53753#page=10",
+  },
+  {
+    id: "sair-evlenmesi",
+    author: "Şinâsi",
+    work: "Şair Evlenmesi",
+    genre: "Tiyatro",
+    text: "Hikmet Efendi — Hiç öyle şey olur mu?\nMüştak Bey — Niye olmasın? Aşıklar dalgın olur. Buna “şair evlenmesi” derler.",
+    reference: "Oyunun açılışı · Dekalog Yayınları, 2020 baskısının tanıtım pasajı",
+    url: "https://dekalogyayinlari.com/kitaplar/sair-evlenmesi/",
+  },
 ];
