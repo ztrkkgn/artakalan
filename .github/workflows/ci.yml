@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Veri ve kontrast doğrulaması
+        run: node scripts/validate-data.mjs
+      - name: Birim testleri
+        run: node --test tests/*.test.mjs
+      - name: Söz dizimi denetimi
+        run: node --check dist/app.mjs dist/helpers.mjs dist/issues.mjs dist/quotes.mjs dist/readings.mjs scripts/generate-entry.mjs scripts/validate-data.mjs scripts/build-feed.mjs scripts/check-links.mjs

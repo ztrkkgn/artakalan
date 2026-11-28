@@ -1,0 +1,19 @@
+{
+  "name": "artakalan",
+  "version": "1.1.0",
+  "description": "Türk edebiyatından beslenen bir günlük.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "python3 -m http.server 8000 --directory dist",
+    "validate": "node scripts/validate-data.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "feed": "node scripts/build-feed.mjs",
+    "check-links": "node scripts/check-links.mjs",
+    "bot": "node scripts/generate-entry.mjs",
+    "bot:dry": "node scripts/generate-entry.mjs --dry-run"
+  }
+}

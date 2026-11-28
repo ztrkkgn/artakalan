@@ -1,6 +1,178 @@
 // Tarihler İstanbul saatine göre yayın günüdür. Her gün için bir kayıt kullanılır.
 export const issues = [
   {
+    date: "2026-10-20",
+    theme: "Kıymet",
+    text: "Tamirci kırık porselen tabağı yapıştırırken kenarına ince bir altın boya çekti. “Kusuru saklayınca çirkin olur,” dedi.",
+    ending: "Ertesi gün herkes önce o çizgiye baktı.",
+    reading: "seyh-galib",
+  },
+  {
+    date: "2026-10-21",
+    theme: "Sınır",
+    text: "Ormanın girişine “Girilmez” tabelası astılar. Köylüler ertesi sabah patikayı iki metre sağdan yeniden açtı.",
+    reading: "dadaloglu",
+  },
+  {
+    date: "2026-10-22",
+    theme: "Vitrin",
+    text: "Emlakçı evin güney cephesini, geniş balkonunu, yeni boyasını yarım saat anlattı. Pencereyi açtığımda içeri arka sokaktaki kömür kokusu doldu.",
+    ending: "İlanda rüzgârın yönü yazmıyordu.",
+    reading: "namik-kemal",
+  },
+  {
+    date: "2026-10-23",
+    theme: "Sis",
+    text: "Sabah vapurunda kimse karşı kıyıyı seçemedi.\nBiri çayını karıştırdı, biri gazetesini katladı.\nSis kalktığında herkesin hâlâ aynı noktaya baktığını gördüm.",
+    reading: "tevfik-fikret",
+  },
+  {
+    date: "2026-10-24",
+    theme: "Ses",
+    title: "Terlik",
+    text: "Atölyede ustabaşı her sabah kösele tabanlı ayakkabısıyla gezerdi; topuğunun sesi koridorun ucundan duyulur, herkes tezgâhına eğilirdi.\n\nDizleri ağrıyınca sessiz lastik ayakkabı giymeye başladı. İlk gün kimse onun geldiğini fark etmedi; çırağın tezgâhın altında telefonla oynadığını, kalfanın da kutuların yarısını saymadan kapattığını gördü. Ertesi sabah yine eski kösele ayakkabısını giyip geldi.",
+    reading: "omer-seyfettin",
+  },
+  {
+    date: "2026-10-25",
+    theme: "Mesafe",
+    text: "Köye yeni atanan memur herkesle aynı kahvede oturdu ama çayını hep ince belli bardak yerine kendi termosundan içti. Bir yıl sonra giderken kimse el sallamadı.",
+    reading: "yakup-kadri",
+  },
+  {
+    date: "2026-10-26",
+    theme: "Saat",
+    title: "İki dakika",
+    text: "Bekleme salonundaki büyük duvar saati beş yıldır iki dakika ileri gidiyordu. Gelenler önce kendi kol saatine bakıyor, sonra salondakine uyup yerlerinden erken kalkıyorlardı.\n\nYeni müdür ilk gün merdiven dayayıp yelkovanı düzeltti. O hafta üç kişi randevusunu kaçırdı; görevli akşam gizlice saati yeniden iki dakika ileri aldı.",
+    reading: "ahmet-hamdi-tanpinar",
+  },
+  {
+    date: "2026-10-27",
+    theme: "Dilekçe",
+    title: "Taslak",
+    text: "İstifa mektubunu üç kez temize çektim.\nİlkinde çok öfkeliydim, ikincisinde fazla kibar, üçüncüsünde kendimden özür diliyordum.\nSonunda zarfa yalnız tarihle imzayı koyup çekmeceye kaldırdım.",
+    reading: "oguz-atay",
+  },
+  {
+    date: "2026-10-28",
+    theme: "Öğle",
+    title: "Kavak",
+    text: "Caddenin ortasındaki yaşlı kavak kuruyunca belediye kesmeye geldi. Balkondan bakan emekli albay gürültüye kızdı; aşağıdaki büfeci gölgesi gidecek diye söylendi; karşıdan geçen öğrenci sadece tramvay gecikecek mi diye saatine baktı.\n\nAğaç devrilirken herkes bir saniyeliğine aynı yere baktı. Sonra biri televizyonunu açtı, biri kepengini indirdi, öğle sıcağı asfaltın üstünde kaldı.",
+    reading: "sevgi-soysal",
+  },
+  {
+    date: "2026-10-29",
+    theme: "Bekleyiş",
+    text: "Akşamüstü kapı zili çalmadı ama koridordaki ışığı açık bıraktım. Bir insanın gelmeyeceğini bilmek başka, ışığı söndürmek başka.",
+    ending: "Sabah anahtarı çevirirken hâlâ yanıyordu.",
+    reading: "bilge-karasu",
+  },
+  {
+    date: "2026-10-30",
+    theme: "Masa",
+    text: "Taşınırken mutfak masasını boşalttık: bir anahtarlık, yarım kalmış bir fatura, iki zeytin çekirdeği, bir de üstüne sıcak çaydanlık konmuş halka izi. Evin bütün ömrü o tahtanın üstündeymiş.",
+    reading: "edip-cansever",
+  },
+  {
+    date: "2026-10-31",
+    theme: "Konuşma",
+    title: "Kısa kes",
+    text: "— İyi misin?\n— İyiyim. Yani idare.\n— İlaçlarını aldın mı?\n— Aldım sayılır.\n— Sayılır ne demek?\n— Kutusu masada duruyor işte, görmüyor musun.",
+    reading: "vusat-bener",
+  },
+  {
+    date: "2026-11-01",
+    theme: "Terazi",
+    text: "Pazarcı terazinin kefesine fazladan bir elma koyup geri aldı. “Hak geçmesin,” dedi.",
+    ending: "Ezik olanı altta bırakmıştı.",
+    reading: "yusuf-has-hacib",
+  },
+  {
+    date: "2026-11-02",
+    theme: "Kış",
+    text: "Kömürlükten çıkarken komşu her seferinde kapının üstündeki karı süpürüyor. Adını bilmediğim birini bekler gibi eşiği hep temiz tutuyor.",
+    reading: "karacaoglan",
+  },
+  {
+    date: "2026-11-03",
+    theme: "Kahvehane",
+    title: "Çakmak",
+    text: "Kahvede her akşam aynı köşeye oturan Şakir Bey, çayını içmeden önce ceketinin bütün ceplerini yoklar. Sonra yan masaya dönüp “Ateşin var mı?” der.\n\nGeçen hafta ona ucuz bir çakmak alıp tabağının kenarına bıraktım. Teşekkür etti, çakmağı cebine attı. Ertesi akşam yine yan masaya eğilip “Sigaran var mı?” diye sordu.",
+    reading: "memduh-sevket-esendal",
+  },
+  {
+    date: "2026-11-04",
+    theme: "İz",
+    text: "İnşaat ustası harç kurumadan duvarın köşesine tarih attı. Elli yıl sonra o binayı yıkan işçi, balyozu tam o rakamların üstüne indirdi.",
+    reading: "kul-tigin",
+  },
+  {
+    date: "2026-11-05",
+    theme: "Telaş",
+    title: "Acele",
+    text: "— Kâğıtları çıkardım, imzayı attım, şimdi yetişirsem noter kapanmadan hallederim.\n— Nüfus cüzdanın?\n— Ceketimde.\n— Ceketin askıda.",
+    reading: "sinasi",
+  },
+  {
+    date: "2026-11-06",
+    theme: "Ayna",
+    text: "“Benim gibi bekleyen var mıdır?” diye sordu otobüs durağında yaşlı kadın. Camda kendi yüzünden başka kimse yoktu.",
+    ending: "Otobüs gelince aynı soruyu şoföre de sordu.",
+    reading: "mihri-hatun",
+  },
+  {
+    date: "2026-11-07",
+    theme: "Misafir",
+    title: "Mutfak masası",
+    text: "Teyzem çay demlenene kadar kendi mahallesindeki fırıncıyı anlatacaktı. Balkon kapısını kapatmaya gelen komşu kızı masaya oturunca söz ona geçti.\n\nOn dakika içinde kimse fırıncıyı hatırlamadı. Kız, çocukken yazları gittikleri istasyon kasabasını anlatıyordu; tren geçerken raflardaki bardakların birbirine nasıl değdiğini gösterdi. Çay soğumuştu, kimse tazelemek için kalkmadı.",
+    reading: "zafer-hanim",
+  },
+  {
+    date: "2026-11-08",
+    theme: "Dayanışma",
+    text: "Mirastan pay düşmediğinde akrabalar sırayla başını eğdi. Kirayı o ay karşı dükkândaki terzi tamamladı; deftere de yazmadı.",
+    reading: "emine-semiye",
+  },
+  {
+    date: "2026-11-09",
+    theme: "Karar",
+    text: "Yıllarca “Üstüne bir hırka al,” diyen ses o sabah çıkmadı. Kapıdan ince gömlekle çıktım.",
+    ending: "Rüzgâr ilk kez üşütmedi.",
+    reading: "gulten-akin",
+  },
+  {
+    date: "2026-11-10",
+    theme: "Sokak",
+    text: "Penceredeki perde kıpırdadı.\nAşağıda sütçünün kasası şıngırdadı.\nMerdivende aynı ayak sesi.\nBiri geliyor. Üst kattaki saat çalmadı ama herkes kapıya baktı.",
+    reading: "sevim-burak",
+  },
+  {
+    date: "2026-11-11",
+    theme: "Arşiv",
+    text: "Eski bir kitabın arasından dedemin hiç anlatmadığı bir telgraf çıktı. Evde yıllardır ezbere söylenen hikâye o akşam yarıda kaldı.",
+    reading: "leyla-erbil",
+  },
+  {
+    date: "2026-11-12",
+    theme: "Daire",
+    title: "Üçüncü gişe",
+    text: "“Bana bak,” dedi ablam, elindeki dosyayı masaya vurup, “memur yüzüme bile bakmadan ‘Eksik evrak’ diyor. Ben de ona döndüm, ‘Hanımefendi, geçen salı sizin söylediğiniz kâğıt bu’ dedim. Gözlüğünü indirdi, ‘O salı başkaydı’ dedi.”\n\nParktaki bankta ikimiz oturuyorduk ama ablam konuşurken omuzlarını kısıp memur gibi öne eğildi. Bir anda hem belediye koridorunu hem de sıranın arkasında iç çekenleri duydum.",
+    reading: "tomris-uyar",
+  },
+  {
+    date: "2026-11-13",
+    theme: "Kuşak",
+    text: "Annem bayramlık ayakkabılarını hâlâ gazete kâğıdına sarıp dolabın en üstüne kaldırır.",
+    ending: "Altındaki gazete artık basılmıyor.",
+    reading: "adalet-agaoglu",
+  },
+  {
+    date: "2026-11-14",
+    theme: "Çerçeve",
+    text: "Aile fotoğrafını çekerken herkes ortada sıkıştı. Yıllar sonra çerçeveye baktığımızda, masayı toplayan halanın yalnızca kolu görünüyordu.",
+    reading: "sema-kaygusuz",
+  },
+  {
     date: "2026-11-15",
     theme: "Yol",
     text: "Gece otobüsünde muavin herkese kolonya döktü. Memleketten avucumuzda kalan son şey o oldu.",
@@ -182,6 +354,86 @@ export const issues = [
     text: "— Camı niye açık tutuyorsunuz?\n— Buğuyu alsın diye. Isıtıcıyı açınca bana yarıyor ama arkadaki camlar hemen kör oluyor. İlk seferde altı yolcu var. Biri her sabah inerken poşetini göğsüne bastırıyor. Bir kere kapının koluna asılı kalmış.\n\n— Hep aynı yerde mi iniyor?\n— Eskiden fırının önünde. Şimdi iki durak erken iniyor.\n\nAyakkabısının altıyla paspastaki küçük taşları kapıya doğru süpürdü. İlk yolcu gelince anahtarı çevirdi. Kadının kucağında içi buğulanmış şeffaf bir poşet vardı. Yan koltuğa bıraktı. Şoför elini arkaya uzatıp kapanmayan pencereyi kendi tarafından çekti. Yolcunun elinde poşetin kulplarından kalmış iki çizgi vardı.",
     reading: "suat-dervis-roportaj",
   },
+  {
+    date: "2026-12-15",
+    theme: "Söz",
+    text: "Dedem eski bir aletin adını sorduğumda tarif etmedi. Elime sapını tutuşturup “Tahtayı şöyle sıyır, anlarsın,” dedi.",
+    reading: "kasgarli-mahmud",
+  },
+  {
+    date: "2026-12-16",
+    theme: "İnat",
+    text: "Belediye sokağın adını üç kez değiştirdi. Mahalleli adres tarif ederken hâlâ yıkılan çınarın yerini söylüyor.",
+    ending: "Kökü asfaltı her bahar biraz daha kabartıyor.",
+    reading: "pir-sultan-abdal",
+  },
+  {
+    date: "2026-12-17",
+    theme: "Tartışma",
+    text: "Toplantıda iki taraf bir saat boyunca kimin haklı olduğunu saydı. Çaycı boş bardakları toplarken “Süre doldu,” dedi; ikisi de aynı anda sustu.",
+    reading: "katib-celebi",
+  },
+  {
+    date: "2026-12-18",
+    theme: "Mevsim",
+    text: "Kırk yıllık esnaf kepengi kapatırken yağmura bakıp gülümsedi. “Bunun kurak yazını da gördük,” dedi.",
+    ending: "Kilidi çevirirken eli hiç titremedi.",
+    reading: "nabi",
+  },
+  {
+    date: "2026-12-19",
+    theme: "Masa",
+    title: "İki tezgâh",
+    text: "Yan yana iki saatçi dükkânı vardı. Sağdakinin vitrininde kadife yastıklar üstünde parlak kasalar durur, camı günde iki kez silinirdi.\n\nSoldakinin masasında yalnız bir büyüteç, iki küçük tornavida ve kapağı açılmış eski bir cep saati vardı. Mahallede saati duran herkes önce parlak vitrine bakıp sonra soldaki kapıdan içeri girerdi.",
+    reading: "ahmet-mithat",
+  },
+  {
+    date: "2026-12-20",
+    theme: "Gece",
+    text: "Kalorifer borusu gece ikiyi vurunca tıkırdıyor.\nKoridor soğuk. Mutfak lambası sarı.\nPencereden geçen son tramvayın ışığı tavanı bir kez çizip gidiyor.",
+    reading: "tezer-ozlu",
+  },
+  {
+    date: "2026-12-21",
+    theme: "Eşya",
+    title: "Mavi leğen",
+    text: "Elektrik kesilince anneannem mavi leğeni odanın ortasına çekti, içine iki mum dikti. Su yüzü titreyince tavanda ince bir dere akmaya başladı.\n\nKomşu kızı kapıdan uzanıp “Sizde cereyan mı var?” diye sordu. Anneannem gülmeden, “Yok kızım, deniz getirdik,” dedi. Mumlar sönene kadar kimse yerinden kıpırdamadı.",
+    reading: "latife-tekin",
+  },
+  {
+    date: "2026-12-22",
+    theme: "Akşamüstü",
+    text: "Saat beşi beş geçe bütün pencereler aynı anda kapandı.\nSokakta yalnız bir bisiklet zili kaldı.\nEve dönmek için acele etmedim; çünkü içeride de aynı akşamüstü bekliyordu.",
+    reading: "turgut-uyar",
+  },
+  {
+    date: "2026-12-23",
+    theme: "Vapur",
+    text: "İskeleden ayrılırken cebinden iki simit kırıntısı çıkarıp martıya attı. Kuş havada yakaladı, bize dönüp bakmadı.",
+    ending: "“Şehirde kimsenin kimseye borcu kalmıyor,” dedi.",
+    reading: "cemal-sureya",
+  },
+  {
+    date: "2026-12-24",
+    theme: "Kayıt",
+    title: "İmza sirküsü",
+    text: "— Sistemde adresiniz boş görünüyor.\n— On iki yıldır aynı apartmanda oturuyorum, elektrik faturası burada.\n— Fatura ayrı kurum, burada oturmadığınız kayıtlı.\n— Peki şu an karşınızda duran kim?\n— Beyefendi, kimlik ayrı, ikamet ayrı. Önce oturmadığınız yerden taşındığınıza dair dilekçe vereceksiniz.",
+    reading: "aziz-nesin",
+  },
+  {
+    date: "2026-12-25",
+    theme: "Sıcak",
+    title: "Tarla kenarı",
+    text: "Öğleye doğru gölge yalnız traktörün altına sığdı. Çocuk, su bidonunu gölgeye sürerken toprağın üstündeki çatlaklar ayağının altında çıtırdadı.\n\nBabası şapkasını çıkarıp alnını koluyla sildi, gözlerini uzağa dikti. “Bir saat daha,” dedi. Bir saat daha dediği yerden rüzgâr değil, yalnız sarı bir toz kalktı.",
+    reading: "yasar-kemal",
+  },
+  {
+    date: "2026-12-26",
+    theme: "Ekmek",
+    text: "Fırından çıkarken çırak artan iki sıcak simidi kâğıda sarıp arka kapıdaki bekçiye uzattı. Bekçi parayı cebinden çıkardı, çırak elini geri çekti.",
+    ending: "“Usta görmesin yeter,” dedi.",
+    reading: "orhan-kemal",
+  },
 ];
 
 const istanbulCalendar = new Intl.DateTimeFormat("en-CA", {
@@ -197,5 +449,7 @@ export function istanbulDate(now = new Date()) {
 }
 
 export function publishedOn(date) {
-  return issues.filter(issue => issue.date <= date).reverse();
+  return issues
+    .filter(issue => issue.date <= date)
+    .sort((first, second) => second.date.localeCompare(first.date));
 }
