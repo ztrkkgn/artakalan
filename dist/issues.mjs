@@ -393,6 +393,47 @@ export const issues = [
     text: "Kalorifer borusu gece ikiyi vurunca tıkırdıyor.\nKoridor soğuk. Mutfak lambası sarı.\nPencereden geçen son tramvayın ışığı tavanı bir kez çizip gidiyor.",
     reading: "tezer-ozlu",
   },
+  {
+    date: "2026-12-21",
+    theme: "Eşya",
+    title: "Mavi leğen",
+    text: "Elektrik kesilince anneannem mavi leğeni odanın ortasına çekti, içine iki mum dikti. Su yüzü titreyince tavanda ince bir dere akmaya başladı.\n\nKomşu kızı kapıdan uzanıp “Sizde cereyan mı var?” diye sordu. Anneannem gülmeden, “Yok kızım, deniz getirdik,” dedi. Mumlar sönene kadar kimse yerinden kıpırdamadı.",
+    reading: "latife-tekin",
+  },
+  {
+    date: "2026-12-22",
+    theme: "Akşamüstü",
+    text: "Saat beşi beş geçe bütün pencereler aynı anda kapandı.\nSokakta yalnız bir bisiklet zili kaldı.\nEve dönmek için acele etmedim; çünkü içeride de aynı akşamüstü bekliyordu.",
+    reading: "turgut-uyar",
+  },
+  {
+    date: "2026-12-23",
+    theme: "Vapur",
+    text: "İskeleden ayrılırken cebinden iki simit kırıntısı çıkarıp martıya attı. Kuş havada yakaladı, bize dönüp bakmadı.",
+    ending: "“Şehirde kimsenin kimseye borcu kalmıyor,” dedi.",
+    reading: "cemal-sureya",
+  },
+  {
+    date: "2026-12-24",
+    theme: "Kayıt",
+    title: "İmza sirküsü",
+    text: "— Sistemde adresiniz boş görünüyor.\n— On iki yıldır aynı apartmanda oturuyorum, elektrik faturası burada.\n— Fatura ayrı kurum, burada oturmadığınız kayıtlı.\n— Peki şu an karşınızda duran kim?\n— Beyefendi, kimlik ayrı, ikamet ayrı. Önce oturmadığınız yerden taşındığınıza dair dilekçe vereceksiniz.",
+    reading: "aziz-nesin",
+  },
+  {
+    date: "2026-12-25",
+    theme: "Sıcak",
+    title: "Tarla kenarı",
+    text: "Öğleye doğru gölge yalnız traktörün altına sığdı. Çocuk, su bidonunu gölgeye sürerken toprağın üstündeki çatlaklar ayağının altında çıtırdadı.\n\nBabası şapkasını çıkarıp alnını koluyla sildi, gözlerini uzağa dikti. “Bir saat daha,” dedi. Bir saat daha dediği yerden rüzgâr değil, yalnız sarı bir toz kalktı.",
+    reading: "yasar-kemal",
+  },
+  {
+    date: "2026-12-26",
+    theme: "Ekmek",
+    text: "Fırından çıkarken çırak artan iki sıcak simidi kâğıda sarıp arka kapıdaki bekçiye uzattı. Bekçi parayı cebinden çıkardı, çırak elini geri çekti.",
+    ending: "“Usta görmesin yeter,” dedi.",
+    reading: "orhan-kemal",
+  },
 ];
 
 const istanbulCalendar = new Intl.DateTimeFormat("en-CA", {

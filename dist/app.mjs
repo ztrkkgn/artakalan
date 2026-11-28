@@ -23,6 +23,7 @@ const notes = byId("reading-notes");
 const periodFilter = byId("reading-period");
 const genreFilter = byId("reading-genre");
 const linkedOnlyFilter = byId("reading-linked-only");
+const previewOnlyFilter = byId("reading-preview-only");
 const readingCount = byId("reading-count");
 const readingReset = byId("reading-reset");
 const readingEmptyReset = byId("reading-empty-reset");
@@ -275,6 +276,7 @@ function readingEntry(reading) {
     publishedLinks,
     sample,
     hasPublishedIssue: false,
+    hasPendingPreview: false,
   });
   return entry;
 }
@@ -302,6 +304,7 @@ function updateReadingFilterOptions() {
   const selectedPeriod = periodFilter.value;
   const selectedGenre = genreFilter.value;
   const onlyLinked = linkedOnlyFilter.checked;
+  const onlyPreview = previewOnlyFilter.checked;
   const allEntries = Array.from(noteEntries.values());
 
   const allPeriods = [...new Set([
@@ -314,6 +317,7 @@ function updateReadingFilterOptions() {
       item.reading.period === period
       && (!selectedGenre || item.reading.genre === selectedGenre)
       && (!onlyLinked || item.hasPublishedIssue)
+      && (!onlyPreview || item.hasPendingPreview)
     )).length;
     return {
       value: period,
@@ -331,6 +335,7 @@ function updateReadingFilterOptions() {
       item.reading.genre === genre
       && (!selectedPeriod || item.reading.period === selectedPeriod)
       && (!onlyLinked || item.hasPublishedIssue)
+      && (!onlyPreview || item.hasPendingPreview)
     )).length;
     return {
       value: genre,
@@ -346,18 +351,20 @@ function filterReadings() {
   const selectedPeriod = periodFilter.value;
   const selectedGenre = genreFilter.value;
   const onlyLinked = linkedOnlyFilter.checked;
+  const onlyPreview = previewOnlyFilter.checked;
 
   let visibleCount = 0;
   for (const item of noteEntries.values()) {
     const matches = (!selectedPeriod || item.reading.period === selectedPeriod)
       && (!selectedGenre || item.reading.genre === selectedGenre)
-      && (!onlyLinked || item.hasPublishedIssue);
+      && (!onlyLinked || item.hasPublishedIssue)
+      && (!onlyPreview || item.hasPendingPreview);
     item.entry.hidden = !matches;
     if (matches) visibleCount += 1;
   }
 
   byId("reading-empty").hidden = visibleCount > 0;
-  const hasFilter = Boolean(selectedPeriod || selectedGenre || onlyLinked);
+  const hasFilter = Boolean(selectedPeriod || selectedGenre || onlyLinked || onlyPreview);
   readingReset.hidden = !hasFilter;
   readingCount.textContent = hasFilter
     ? `${visibleCount} / ${noteEntries.size} not`
@@ -368,6 +375,7 @@ function resetReadingFilters() {
   periodFilter.value = "";
   genreFilter.value = "";
   linkedOnlyFilter.checked = false;
+  previewOnlyFilter.checked = false;
   filterReadings();
 }
 
@@ -585,6 +593,7 @@ function render(force = false) {
 
     const primaryIssue = item.relatedIssues[0];
     const hasPendingPreview = Boolean(item.sample && primaryIssue && primaryIssue.date > today);
+    item.hasPendingPreview = hasPendingPreview;
     if (item.sample) item.sample.hidden = !hasPendingPreview;
     if (dayChanged && hasPendingPreview) item.entry.open = true;
     else if (dayChanged && item.sample && !hasPendingPreview) item.entry.open = false;
@@ -692,7 +701,14 @@ notes.append(...readings.map(readingEntry));
 byId("reading-filters").hidden = false;
 periodFilter.addEventListener("change", filterReadings);
 genreFilter.addEventListener("change", filterReadings);
-linkedOnlyFilter.addEventListener("change", filterReadings);
+linkedOnlyFilter.addEventListener("change", () => {
+  if (linkedOnlyFilter.checked) previewOnlyFilter.checked = false;
+  filterReadings();
+});
+previewOnlyFilter.addEventListener("change", () => {
+  if (previewOnlyFilter.checked) linkedOnlyFilter.checked = false;
+  filterReadings();
+});
 readingReset.addEventListener("click", resetReadingFilters);
 readingEmptyReset.addEventListener("click", resetReadingFilters);
 
