@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DIST_DIR, loadData } from "../scripts/lib/data-io.mjs";
+import { DIST_DIR, loadData, nextIssueDate } from "../scripts/lib/data-io.mjs";
 import { normalizeTurkishPunctuation, runBotPipeline } from "../scripts/lib/bot-core.mjs";
 
 function makeMockFetch({ quoteUrl = "https://teis.yesevi.edu.tr/madde-detay/test-eser", badReadingUrl = false } = {}) {
@@ -103,6 +103,7 @@ function makeMockFetch({ quoteUrl = "https://teis.yesevi.edu.tr/madde-detay/test
 
 test("runBotPipeline research modunda yeni reading, issue ve doğrulanmış quote ekler", async () => {
   const data = await loadData(DIST_DIR);
+  const expectedDate = nextIssueDate(data.issues, data.istanbulDate());
   const { updatedData, created } = await runBotPipeline({
     apiKey: "test-key",
     mode: "research",
@@ -116,7 +117,7 @@ test("runBotPipeline research modunda yeni reading, issue ve doğrulanmış quot
   assert.equal(updatedData.readings.length, data.readings.length + 1);
   assert.equal(updatedData.issues.length, data.issues.length + 1);
   assert.equal(updatedData.quotes.length, data.quotes.length + 1);
-  assert.equal(created[0].issue.date, "2026-12-15");
+  assert.equal(created[0].issue.date, expectedDate);
   assert.equal(created[0].issue.reading, created[0].reading.id);
   assert.equal(created[0].reading.passage, "Hayri İrdal’ın saat tamirciliği bölümü · TEİS maddesi");
 });
@@ -152,6 +153,16 @@ test("runBotPipeline doğrulanmamış quote URL'sini güvenli biçimde düşür�
 
 test("runBotPipeline existing modunda bekleyen okuma notunu yeni metne bağlar", async () => {
   const data = await loadData(DIST_DIR);
+  data.readings.push({
+    id: "test-bekleyen",
+    author: "Test Yazar",
+    work: "Test Eser",
+    period: "20. yüzyıl",
+    genre: "Öykü",
+    passage: "Örnek pasaj",
+    url: "https://teis.yesevi.edu.tr/madde-detay/test-bekleyen",
+    note: "Test okuma notu.",
+  });
   const { updatedData, created } = await runBotPipeline({
     apiKey: "test-key",
     mode: "existing",
@@ -163,8 +174,8 @@ test("runBotPipeline existing modunda bekleyen okuma notunu yeni metne bağlar",
   });
 
   assert.equal(created[0].isNewReading, false);
-  assert.equal(created[0].reading.id, "kul-tigin");
-  assert.equal(created[0].issue.reading, "kul-tigin");
+  assert.equal(created[0].reading.id, "test-bekleyen");
+  assert.equal(created[0].issue.reading, "test-bekleyen");
   assert.equal(updatedData.readings.length, data.readings.length);
   assert.equal(updatedData.issues.length, data.issues.length + 1);
 });

@@ -9,7 +9,7 @@ import {
   issueText,
   normalizeSlug,
 } from "../dist/helpers.mjs";
-import { istanbulDate, publishedOn } from "../dist/issues.mjs";
+import { istanbulDate, issues, publishedOn } from "../dist/issues.mjs";
 
 test("archiveExcerpt çift noktalama (.…) üretmez", () => {
   const sample = {
@@ -74,7 +74,7 @@ test("istanbulDate ve publishedOn tarih sırasını güvenli döndürür", () =>
   assert.equal(date, "2026-11-29");
   const list = publishedOn("2026-11-20");
   assert.equal(list[0].date, "2026-11-20");
-  assert.equal(list.at(-1).date, "2026-11-15");
+  assert.equal(list.at(-1).date, issues[0].date);
   for (let i = 1; i < list.length; i += 1) {
     assert.ok(list[i - 1].date > list[i].date);
   }
