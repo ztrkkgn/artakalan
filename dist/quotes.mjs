@@ -126,4 +126,22 @@ export const quotes = [
     reference: "Dönen Dönsün nefesinden · TDV İslâm Ansiklopedisi",
     url: "https://islamansiklopedisi.org.tr/pir-sultan-abdal",
   },
+  {
+    id: "seyh-galib-hosca",
+    author: "Şeyh Galib",
+    work: "Dîvân",
+    genre: "Divan şiiri",
+    text: "Hoşça bak zâtına kim zübde-i âlemsin sen\nMerdüm-i dîde-i ekvân olan âdemsin sen",
+    reference: "Terkîb-i bendden · TDV İslâm Ansiklopedisi",
+    url: "https://islamansiklopedisi.org.tr/seyh-galib",
+  },
+  {
+    id: "dadaloglu-ferman",
+    author: "Dadaloğlu",
+    work: "Koçaklamalar",
+    genre: "Halk şiiri",
+    text: "Hakkımızda devlet etmiş fermanı\nFerman padişahın dağlar bizimdir",
+    reference: "Koçaklama · TDV İslâm Ansiklopedisi",
+    url: "https://islamansiklopedisi.org.tr/dadaloglu",
+  },
 ];
