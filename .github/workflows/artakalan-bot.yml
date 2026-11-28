@@ -1,0 +1,102 @@
+name: Artakalan Bot
+
+on:
+  schedule:
+    # Her Pazar TSİ 09:00 (UTC 06:00)
+    - cron: "0 6 * * 0"
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Üretilecek gün sayısı (1-7)"
+        required: false
+        default: "1"
+        type: string
+      mode:
+        description: "Üretim modu"
+        required: false
+        default: "research"
+        type: choice
+        options:
+          - research
+          - existing
+      topic:
+        description: "İsteğe bağlı konu, dönem veya yazar yönlendirmesi"
+        required: false
+        default: ""
+        type: string
+      include_quote:
+        description: "Doğrulanabilirse Alıntılar seçkisine de kayıt eklensin"
+        required: false
+        default: true
+        type: boolean
+      model:
+        description: "Gemini model kimliği"
+        required: false
+        default: "gemini-2.5-flash"
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: GEMINI_API_KEY kontrolü
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::GEMINI_API_KEY repository secret tanımlı değil."
+            exit 1
+          fi
+
+      - name: Türk edebiyatını araştır ve yeni içerik üret
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          ARGS=(
+            --count "${{ inputs.count || '1' }}"
+            --mode "${{ inputs.mode || 'research' }}"
+            --model "${{ inputs.model || 'gemini-2.5-flash' }}"
+            --summary-file /tmp/bot-summary.md
+          )
+          if [ -n "${{ inputs.topic }}" ]; then
+            ARGS+=(--topic "${{ inputs.topic }}")
+          fi
+          if [ "${{ inputs.include_quote }}" = "false" ]; then
+            ARGS+=(--no-quote)
+          fi
+          node scripts/generate-entry.mjs "${ARGS[@]}"
+
+      - name: Veri ve test doğrulaması
+        run: |
+          node scripts/validate-data.mjs
+          node --test tests/*.test.mjs
+
+      - name: Pull Request oluştur
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet; then
+            echo "Değişiklik oluşmadı."
+            exit 0
+          fi
+          BRANCH="bot/artakalan-$(date -u +%Y%m%d-%H%M%S)"
+          git config user.name "artakalan-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add dist/issues.mjs dist/readings.mjs dist/quotes.mjs dist/feed.xml
+          git commit -m "bot: yeni okuma izi ve günlük metin ekle"
+          git push -u origin "$BRANCH"
+          gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "bot: yeni Artakalan seçkisi ($(date -u +%Y-%m-%d))" \
+            --body-file /tmp/bot-summary.md

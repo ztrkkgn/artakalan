@@ -80,6 +80,7 @@ export const readings = [
     passage: "Parasız Yatılı · Yapı Kredi Yayınları, s. 11–12",
     url: "https://www.yapikrediyayinlari.com.tr/dosyalar/2021/03/parasizyatili50yasinda_PDF-tadimlik.pdf",
     note: "Gramla alınan yiyecek ve solan okul önlüğü, çocukluk anısını sınıf farkıyla birleştirir. Denemede ödünç ayakkabının içinde kıvrılan parmaklar aynı işi görüyor.",
+    preview: true,
   },
   {
     id: "sabahattin-ali",

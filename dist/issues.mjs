@@ -197,5 +197,7 @@ export function istanbulDate(now = new Date()) {
 }
 
 export function publishedOn(date) {
-  return issues.filter(issue => issue.date <= date).reverse();
+  return issues
+    .filter(issue => issue.date <= date)
+    .sort((first, second) => second.date.localeCompare(first.date));
 }

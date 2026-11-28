@@ -3,24 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f3ea">
+  <meta name="theme-color" content="#f8f3ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#191318" media="(prefers-color-scheme: dark)">
   <meta name="description" content="Türk edebiyatından beslenen bir günlük. Her gün özgün bir kısa metin ve edebiyat alıntıları.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="tr_TR">
   <meta property="og:title" content="Artakalan — Bir edebiyat günlüğü">
   <meta property="og:description" content="Türk edebiyatından beslenen bir günlük. Her gün özgün bir kısa metin ve edebiyat alıntıları.">
+  <meta property="og:image" content="assets/kapak.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <title>Artakalan — Bir edebiyat günlüğü</title>
+  <link rel="icon" type="image/svg+xml" href="assets/artakalan.svg">
   <link rel="icon" type="image/png" href="assets/artakalan.png">
+  <link rel="alternate" type="application/atom+xml" title="Artakalan" href="feed.xml">
   <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add("js");</script>
   <script type="module" src="app.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#icerik">İçeriğe geç</a>
   <header class="masthead frame">
-    <a class="wordmark" href="./" aria-label="Artakalan ana sayfa">artakalan<span>.</span></a>
+    <a class="wordmark" href="#metin" aria-label="Artakalan ana sayfa">artakalan<span>.</span></a>
     <nav aria-label="Ana menü">
-      <a href="./#metin" data-view="metin" aria-current="page">Bugün</a>
-      <a href="./#arsiv" data-view="arsiv">Arşiv</a>
-      <a href="./#alintilar" data-view="alintilar">Alıntılar</a>
-      <a href="./#okuma-defteri" data-view="okuma-defteri">Okuma defteri</a>
+      <a href="#metin" data-view="metin" aria-current="page">Bugün</a>
+      <a href="#arsiv" data-view="arsiv">Arşiv</a>
+      <a href="#alintilar" data-view="alintilar">Alıntılar</a>
+      <a href="#okuma-defteri" data-view="okuma-defteri">Okuma defteri</a>
     </nav>
   </header>
 
@@ -30,18 +38,26 @@
         <div class="cover-story">
           <header class="issue-heading">
             <h1 id="feature-label" tabindex="-1">Bugünün metni</h1>
-            <time id="issue-date" datetime="2026-11-19">19 Kasım 2026</time>
+            <time id="issue-date" datetime=""></time>
           </header>
           <article aria-label="Artakalan metni">
             <h2 class="issue-title" id="issue-title" hidden></h2>
-            <div class="issue-body" id="issue-body"><p>Ustabaşına sigorta girişimi sordum. “Daha adını öğrenemedim,” dedi. <em>Sekiz aydır beni ıslıkla çağırıyordu.</em></p></div>
+            <div class="issue-body" id="issue-body"></div>
+            <noscript><p>Günlük metinleri ve arşivi görüntülemek için tarayıcınızda JavaScript’i etkinleştirin.</p></noscript>
           </article>
           <div class="issue-actions" id="issue-actions" hidden>
             <a class="text-link" id="issue-source" hidden>Okuma izi</a>
-            <a class="text-link" href="./#arsiv" id="archive-back" hidden>Arşive dön</a>
-            <button class="text-link" id="copy-text" type="button">Metni kopyala</button>
+            <a class="text-link" href="#arsiv" id="archive-back" hidden>Arşive dön</a>
+            <div class="issue-copy-group">
+              <button class="text-link" id="copy-link" type="button">Bağlantıyı kopyala</button>
+              <button class="text-link" id="copy-text" type="button">Metni kopyala</button>
+            </div>
           </div>
           <p class="copy-status" id="copy-status" role="status"></p>
+          <nav class="issue-pager" id="issue-pager" aria-label="Metinler arası gezinme" hidden>
+            <a class="text-link" id="prev-issue" hidden>← Önceki metin</a>
+            <a class="text-link issue-pager-next" id="next-issue" hidden>Sonraki metin →</a>
+          </nav>
         </div>
         <div class="cover-art" aria-hidden="true">
           <img src="assets/kapak.jpg" width="837" height="870" alt="" fetchpriority="high">
@@ -51,7 +67,10 @@
       <section class="quote-feature" id="selected-quote" aria-labelledby="selected-title" hidden>
         <div class="quote-feature-heading">
           <h2 id="selected-title">Alıntı seçkisi<span>.</span></h2>
-          <a class="text-link" href="./#alintilar">Tüm alıntılar</a>
+          <div class="quote-feature-links">
+            <button class="text-link quote-next" id="next-quote" type="button">Başka alıntı</button>
+            <a class="text-link" href="#alintilar">Tüm alıntılar</a>
+          </div>
         </div>
         <div id="selected-quote-content"></div>
       </section>
@@ -59,6 +78,17 @@
 
     <section class="view archive" id="arsiv" aria-labelledby="archive-title">
       <h1 class="page-title" id="archive-title" tabindex="-1">Arşiv<span>.</span></h1>
+      <div class="filter-bar archive-filters" id="archive-filters" role="group" aria-label="Arşivi süz" hidden>
+        <label>Tema
+          <select id="archive-theme">
+            <option value="">Tüm temalar</option>
+          </select>
+        </label>
+        <div class="filter-meta">
+          <span class="filter-count" id="archive-count" role="status"></span>
+          <button class="text-link filter-reset" id="archive-reset" type="button" hidden>Filtreyi temizle</button>
+        </div>
+      </div>
       <ol class="archive-list" id="archive-list"></ol>
       <p class="empty" id="archive-empty" hidden>Metinler yayımlandıkça burada birikecek.</p>
       <noscript><p>Arşiv için tarayıcınızda JavaScript’i etkinleştirin.</p></noscript>
@@ -66,6 +96,17 @@
 
     <section class="view quotes" id="alintilar" aria-labelledby="quotes-title">
       <h1 class="page-title" id="quotes-title" tabindex="-1">Alıntılar<span>.</span></h1>
+      <div class="filter-bar quote-filters" id="quote-filters" role="group" aria-label="Alıntıları süz" hidden>
+        <label>Tür
+          <select id="quote-genre">
+            <option value="">Tüm türler</option>
+          </select>
+        </label>
+        <div class="filter-meta">
+          <span class="filter-count" id="quote-count" role="status"></span>
+          <span class="filter-count" id="quote-copy-status" role="status"></span>
+        </div>
+      </div>
       <ul class="quote-list" id="quote-list"></ul>
       <noscript><p>Alıntıları görmek için tarayıcınızda JavaScript’i etkinleştirin.</p></noscript>
     </section>
@@ -86,24 +127,38 @@
             <option value="">Tüm türler</option>
           </select>
         </label>
+        <label class="filter-check">
+          <input type="checkbox" id="reading-linked-only">
+          <span>Yalnızca metni olanlar</span>
+        </label>
+        <div class="filter-meta">
+          <span class="filter-count" id="reading-count" role="status"></span>
+          <button class="text-link filter-reset" id="reading-reset" type="button" hidden>Filtreleri temizle</button>
+        </div>
       </div>
       <div class="notes" id="reading-notes"></div>
-      <p class="empty" id="reading-empty" role="status" hidden>Bu dönem ve tür için okuma notu bulunamadı.</p>
+      <p class="empty" id="reading-empty" role="status" hidden>
+        <span>Bu ölçütlere uygun okuma notu bulunamadı.</span>
+        <button class="text-link filter-reset" id="reading-empty-reset" type="button">Filtreleri temizle</button>
+      </p>
       <noscript><p>Okuma notları için tarayıcınızda JavaScript’i etkinleştirin.</p></noscript>
       <details class="reference-shelf">
         <summary>Tarama kaynakları</summary>
         <ul>
-          <li><a href="https://teis.yesevi.edu.tr/">Türk Edebiyatı İsimler Sözlüğü</a></li>
-          <li><a href="https://tees.yesevi.edu.tr/">Türk Edebiyatı Eserler Sözlüğü</a></li>
-          <li><a href="https://kadineserleri.org/bibliyografyalar/">Kadın Eserleri Kütüphanesi bibliyografyaları</a></li>
-          <li><a href="https://www.millikutuphane.gov.tr/page/bibliyografyalar-1">Millî Kütüphane bibliyografyaları</a></li>
-          <li><a href="https://ekitap.ktb.gov.tr/TR-476549/divanlar-ve-mesneviler.html">Dîvânlar ve Mesnevîler</a></li>
-          <li><a href="https://www.servetifunundergisi.com/?hl=tr">Servet-i Fünun arşivi</a></li>
+          <li><a href="https://teis.yesevi.edu.tr/" target="_blank" rel="noopener noreferrer">Türk Edebiyatı İsimler Sözlüğü</a></li>
+          <li><a href="https://tees.yesevi.edu.tr/" target="_blank" rel="noopener noreferrer">Türk Edebiyatı Eserler Sözlüğü</a></li>
+          <li><a href="https://kadineserleri.org/bibliyografyalar/" target="_blank" rel="noopener noreferrer">Kadın Eserleri Kütüphanesi bibliyografyaları</a></li>
+          <li><a href="https://www.millikutuphane.gov.tr/page/bibliyografyalar-1" target="_blank" rel="noopener noreferrer">Millî Kütüphane bibliyografyaları</a></li>
+          <li><a href="https://ekitap.ktb.gov.tr/TR-476549/divanlar-ve-mesneviler.html" target="_blank" rel="noopener noreferrer">Dîvânlar ve Mesnevîler</a></li>
+          <li><a href="https://www.servetifunundergisi.com/?hl=tr" target="_blank" rel="noopener noreferrer">Servet-i Fünun arşivi</a></li>
         </ul>
       </details>
     </section>
   </main>
 
-  <footer class="footer frame">Türk edebiyatından beslenen bir günlük.</footer>
+  <footer class="footer frame">
+    <span>Türk edebiyatından beslenen bir günlük.</span>
+    <a class="text-link" href="feed.xml">Atom akışı</a>
+  </footer>
 </body>
 </html>
