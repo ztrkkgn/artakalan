@@ -473,9 +473,9 @@ export async function runBotPipeline({
       fetchImpl,
     });
 
-    if (result.isNewReading) working.readings.push(result.reading);
+    if (result.isNewReading) working.readings.unshift(result.reading);
     working.issues.push(result.issue);
-    if (result.quote) working.quotes.push(result.quote);
+    if (result.quote) working.quotes.unshift(result.quote);
     created.push(result);
     cursorDate = nextIssueDate([{ date: cursorDate }], cursorDate);
   }
