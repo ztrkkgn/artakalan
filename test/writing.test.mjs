@@ -3,8 +3,8 @@ import test from "node:test";
 import { issueOn } from "../dist/issues.mjs";
 import { readings } from "../dist/readings.mjs";
 import {
-  createWritingBot, normalizeWritingOptions, reviseWritingEnding, writingForms, writingLengths,
-  writingThemes, writingVoices,
+  createWritingBot, normalizeWritingOptions, reviseWritingEnding, writingEndingMeta,
+  writingForms, writingLengths, writingThemes, writingVoices,
 } from "../dist/writing-bot.mjs";
 import { writingScenesA } from "../dist/writing-scenes-a.mjs";
 import { writingScenesB } from "../dist/writing-scenes-b.mjs";
@@ -179,4 +179,31 @@ test("yazı botu tarihli günlük metinlerin içeriğini değiştirmez", () => {
     "Terzi elbisenin boyunu alırken annem bir de iç cep istedi. Dışarıdan belli olmayacak, bir otobüs bileti alacak kadar.",
     "Eve dönünce cebimde yan yana iki koltuk vardı.",
   ]);
+});
+
+test("yazı botu sahneleri tipografik kesme işareti kullanır ve final konumunu bildirir", () => {
+  for (const scene of scenesById.values()) {
+    const allTexts = [
+      scene.title,
+      ...Object.values(scene.beats).flat(),
+      ...scene.sayings.opening,
+      ...scene.sayings.ending,
+      ...scene.verses.opening,
+      ...scene.verses.ending,
+      ...scene.dialogues,
+    ];
+    for (const part of allTexts) {
+      assert.ok(!part.includes("'"), `düz kesme işareti bulundu (${scene.id}): ${part}`);
+    }
+  }
+
+  const write = createWritingBot(fixedRandom);
+  const draft = write({ theme: "hafiza", voice: "ben", form: "oyku" });
+  const firstMeta = writingEndingMeta(draft);
+  assert.ok(firstMeta.index >= 1 && firstMeta.index <= firstMeta.total);
+  assert.equal(firstMeta.total, 3);
+  const revised = reviseWritingEnding(draft);
+  const secondMeta = writingEndingMeta(revised);
+  assert.equal(secondMeta.index, (firstMeta.index % firstMeta.total) + 1);
+  assert.equal(secondMeta.total, firstMeta.total);
 });

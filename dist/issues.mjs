@@ -200,6 +200,7 @@ export function istanbulDate(now = new Date()) {
 
 const issuesByDay = new Map(issues.map(issue => [calendarDay(issue.date), issue]));
 const editorialArchive = issues.filter(issue => calendarDay(issue.date) < firstGeneratedDay).reverse();
+export const firstEditorialDate = issues[0]?.date ?? "";
 
 export function issueOn(date) {
   const day = calendarDay(date);

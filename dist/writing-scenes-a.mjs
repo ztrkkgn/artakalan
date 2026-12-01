@@ -93,7 +93,7 @@ export const writingScenesA = [
       turn: [
         "Kızı sessizce yanına geldi, iğneyi annesinin elinden aldı. İpliği geçirdi, sonra ikisi de dikiş tamamlanana kadar kalkmadı.",
         "Neriman bir kez daha deneyecekti. Kızı iğneyi elinden alıp ipliği gözünden geçirdi.",
-        "Masaya çağrılan kızı önce Neriman'ın yanına uğradı. Kendi ceketi için gereken ipliği annesinin iğnesine o soktu.",
+        "Masaya çağrılan kızı önce Neriman’ın yanına uğradı. Kendi ceketi için gereken ipliği annesinin iğnesine o soktu.",
       ],
       aftermath: [
         "Neriman düğmenin çevresinde ipliği üç kez dolaştırdı. Ceketi verirken parmaklarını aşınmış kumaştan bir anda çekemedi.",
@@ -499,7 +499,7 @@ export const writingScenesA = [
         "Geçen ilk şoföre işaret etmeyi denedi. Elini durağın gölgesinde tuttuğunu ancak otobüs köşeyi dönünce anladı.",
       ],
       turn: [
-        "Çorbacı kepengi indirmedi. El fenerini alıp durağa gitti, Suna'nın yanında durup ışığı kalkış saatlerinin üzerine tuttu.",
+        "Çorbacı kepengi indirmedi. El fenerini alıp durağa gitti, Suna’nın yanında durup ışığı kalkış saatlerinin üzerine tuttu.",
         "Çorbacı mutfaktaki taşınır lambayı getirdi. Kulübenin camına dayayınca Suna, karşı taraftan işaret eden iki kişiyi daha gördü.",
         "Dükkân ışığını durağa yetiremeyen çorbacı seyyar lambasını kapının önüne çıkardı. Suna gölgesinin otobüs yoluna ulaştığını gördü.",
       ],
@@ -688,12 +688,12 @@ export const writingScenesA = [
     reading: "tanpinar-saatleri",
     beats: {
       opening: [
-        "İş görüşmesinden önce ceketini ütüye getiren adam, Meral'den fişe teslim saati yazmasını istedi. Masasındaki takvim bir gün geriden geliyordu.",
+        "İş görüşmesinden önce ceketini ütüye getiren adam, Meral’den fişe teslim saati yazmasını istedi. Masasındaki takvim bir gün geriden geliyordu.",
         "Meral kuru temizlemeciyi tek başına açtığı sabah, ilk müşterinin fişine saat on yazdı. Ütünün suyu henüz ısınmamıştı.",
         "Bir adam, yağmurlu sabahın ilk ceketiyle dükkâna girdi. Meral iş görüşmesine kadar yetişip yetişmeyeceğini saat kulesine bakarak hesapladı.",
       ],
       detail: [
-        "Dükkânın camına asılan saat, dükkân sahibinin kararıyla üç dakika ileri tutulurdu. İşi yapan Meral'in kolunda saat yoktu.",
+        "Dükkânın camına asılan saat, dükkân sahibinin kararıyla üç dakika ileri tutulurdu. İşi yapan Meral’in kolunda saat yoktu.",
         "Teslim fişinin sol yarısı müşteriye ayrılmıştı. Sağ yarısı ütünün başında gün boyunca su damlalarından ağırlaşıyordu.",
         "Gelen adam gidince Meral ceketin ceplerini boşalttı. Bükülmüş bir adres kâğıdını, düşmesin diye dolabın üst gözüne koydu.",
       ],
@@ -705,7 +705,7 @@ export const writingScenesA = [
       turn: [
         "Ceket hazır olduğunda Meral patronun masasındaki ilanı gördü. İş görüşmesi için aradıkları kadın iki yıldır aynı dükkânın ütüsünü yapıyordu.",
         "Meral ceketi askıya geçirirken vitrindeki ilanın da ütücü aradığını gördü. Görüşme saatini kendi fişine o sabah ilk kez yazdı.",
-        "Adamı kapıda karşılayıp ceketi verdi. Adam giderken Meral'e vitrindeki ütücü ilanının kaç gündür asılı olduğunu sordu.",
+        "Adamı kapıda karşılayıp ceketi verdi. Adam giderken Meral’e vitrindeki ütücü ilanının kaç gündür asılı olduğunu sordu.",
       ],
       aftermath: [
         "Masasını terk etmedi. Fişin dükkâna kalan yarısını hep yaptığı gibi yırtıp, bu kez cebine koymak için önce kuruladı.",
@@ -722,7 +722,7 @@ export const writingScenesA = [
       opening: [
         "Meral bütün teslim saatlerini yazdı.",
         "Ütücünün kolunda saat yoktu.",
-        "Meral'in işini gösteren ilk kâğıt bir ceket fişiydi.",
+        "Meral’in işini gösteren ilk kâğıt bir ceket fişiydi.",
       ],
       ending: [
         "Patronun saati kimin işe erken geldiğini saymadı.",

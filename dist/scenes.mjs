@@ -454,4 +454,104 @@ export const scenes = [
       ],
     ],
   },
+  {
+    id: "ayni-soru",
+    reading: "mihri-hatun",
+    title: "Benim gibi",
+    beats: [
+      [
+        "İlk tramvayda camdaki buğuya bakıp “Bir tek ben mi böyle erken çıktım?” diye düşündüm.",
+        "Sabahın altısında durağa indiğimde “Bir tek benim mi uykum yarım?” diye mırıldandım.",
+        "Kış sabahı merdiven boşluğunda “Bir tek ben mi her gün karanlıkta çıkıyorum?” dedim.",
+        "Fırının önünden geçerken “Bir tek benim mi cebimde sıcak bir şey yok?” diye düşündüm.",
+      ],
+      [
+        "Vagonun camında sırt çantasını dizine çekmiş beş kişinin daha yüzü seçiliyordu.",
+        "Apartmanın karşısındaki bütün mutfaklarda tek bir sarı lamba yanıp sönüyordu.",
+        "Otobüs camının soğuk kenarında benden önce dayanmış alınların izi duruyordu.",
+        "İstasyonun duvarında aynı saatte beklemekten kararmış bir sırt hizası vardı.",
+      ],
+      [
+        "İnerken yanımdakinin paltosuna baktım. Şimdi soruyu herkesin yüzünde okuyordum.",
+        "Bilet okutan kalabalığa karışınca aynı soru bu kez karşımdan gelenlere döndü.",
+        "Gün ağarırken anladım: kendi hâlime şaştığım soru, bütün sokağın ortak sorusuymuş.",
+        "Kapı açılınca kimseye söylemedim. Zaten herkes aynı soruyu yakasında taşıyordu.",
+      ],
+    ],
+  },
+  {
+    id: "misafirin-sesi",
+    reading: "zafer-hanim",
+    title: "Çay soğurken",
+    beats: [
+      [
+        "Üst kata yeni taşınan komşuyu akşam çaya çağırdım.",
+        "Yağmur dinene kadar beklesin diye komşumu mutfağa davet ettim.",
+        "Kapıda ayaküstü konuşurken yeni komşumu bir bardak çaya buyur ettim.",
+        "Taşınma kolilerini birlikte içeri aldıktan sonra komşuma çay demledim.",
+      ],
+      [
+        "Önce sokağımızdan söz açtım. O çocukluğundaki avluyu anlatmaya başlayınca ben sustum.",
+        "Bardağını ısıtırken doğduğu şehrin rıhtımını tarif etti. Sözün tamamı ona geçti.",
+        "Masa örtüsünün üstünde parmağıyla eski evinin kapısını çizdi. İstanbul bir an geride kaldı.",
+        "Annesinin limonluğunu anlatırken sesi büyüdü; mutfak benim olmaktan çıktı.",
+      ],
+      [
+        "Çaylar soğuduğunda ikimiz de hiç görmediğim bir limanda oturuyorduk.",
+        "Kalkarken kapıyı açtım. Sanki kendi evimden değil, onun eski avlusundan çıktık.",
+        "Bardakları toplarken masa örtüsünde hâlâ başka bir şehrin sokakları duruyordu.",
+        "O gidince pencereyi açtım. Sokaktan bile onun anlattığı denizin kokusu geliyordu.",
+      ],
+    ],
+  },
+  {
+    id: "makas-sesi",
+    reading: "gulten-akin",
+    title: "Günaydın",
+    beats: [
+      [
+        "Bütün hafta herkes aynı sözü tekrarladı: dön, bekle, acele etme.",
+        "Eşikten her çıkışımda arkamdan aynı buyruk geldi: gitme, biraz daha dur.",
+        "Günlerce evin bütün odalarında aynı ses dolaştı: dön, düzeni bozma.",
+        "Aylardır masada, telefonda hep aynı cümle vardı: geri dön, alışırsın.",
+      ],
+      [
+        "Sabah aynanın karşısında uzun örgümü tek hamlede kestim.",
+        "Kuaförde koltuğa oturup enseden kesmesini söyledim; makas iki kez açılıp kapandı.",
+        "Aynada kendime bakmadan ağır paltomu askıda bıraktım, saçımı kısacık kestirdim.",
+        "Eski makası çekmeceden çıkardım. Lavaboya düşen siyah tutamla evdeki bütün sesler sustu.",
+      ],
+      [
+        "Sokağa çıktığımda rüzgâr enseme değdi. Fırıncıya ilk kez yüksek sesle “Günaydın,” dedim.",
+        "Pencereyi sonuna kadar açtım. Dışarıdaki rüzgâra ve kendime “Günaydın,” dedim.",
+        "Kapıyı çekip indiğimde arkamdan kimse çağırmadı. Rüzgâr yüzüme vurdu: günaydın.",
+        "Merdivenden inerken adımlarım hafifledi. Karşılaştığım ilk yabancıya gülümseyip “Günaydın,” dedim.",
+      ],
+    ],
+  },
+  {
+    id: "kagit-dosyasi",
+    reading: "adalet-agaoglu",
+    title: "Üç mühür",
+    beats: [
+      [
+        "Halamın sandığından lastikle bağlanmış eski bir evrak dosyası çıktı.",
+        "Taşınırken halamın gardırobunun üstünden ince bir karton dosya indirdik.",
+        "Halamın emeklilik kâğıtlarını toplarken en alttan sararmış bir dosya çıktı.",
+        "Eski dolabı boşaltırken halamın yıllarca sakladığı resmî kâğıtları masaya dizdik.",
+      ],
+      [
+        "İlk sayfada gençlik fotoğrafı ve eski mahalle adı, ortada yeni sokak levhası, sonda başka bir para birimi vardı.",
+        "Kâğıtlar ilerledikçe daktilo yazısı bilgisayara, mühürlerin rengi mor mürekkepten siyaha dönüyordu.",
+        "Aynı insanın imzası elli yıl boyunca kısalmış, altında duran kurum adları üç kez değişmişti.",
+        "Her belgede halamın vesikalığı biraz daha yaşlanıyor, kâğıdın üstündeki cadde adı da onunla birlikte değişiyordu.",
+      ],
+      [
+        "Tek bir kadının ince dosyası, koca bir ülkenin elli yılını tarih atmadan anlatıyordu.",
+        "Son sayfayı kapattığımızda yalnızca halamın değil, yaşadığımız bütün yılların dökümünü okumuştuk.",
+        "Halam lastiği yeniden geçirirken “Hepsi benim ömrümden geçti,” dedi.",
+        "Masadaki kâğıtları topladık. Bir insanın ömrü, bütün bir dönemin kaydıymış.",
+      ],
+    ],
+  },
 ];

@@ -1,58 +1,91 @@
-import { calendarDay, dateFromDay } from "./generator.mjs";
-import { issueOn, istanbulDate, issues, publishedOn } from "./issues.mjs";
-import { readings } from "./readings.mjs";
-import { quotes } from "./quotes.mjs";
+import { calendarDay, dateFromDay, firstGeneratedDay } from "./generator.mjs";
 import {
-  createWritingBot, normalizeWritingOptions, reviseWritingEnding,
+  adjacentIssueDates, archiveExcerpt, availableReadingOptions, endingSeparator,
+  filterArchiveList, filterQuoteList, filterReadingList, formatIssueShareText,
+  formatQuoteShareText, isPdfUrl, issueText, readingIssuesMap,
+} from "./helpers.mjs";
+import { firstEditorialDate, issueOn, istanbulDate, issues, publishedOn } from "./issues.mjs";
+import { quotes } from "./quotes.mjs";
+import { readings } from "./readings.mjs";
+import { scenes } from "./scenes.mjs";
+import {
+  createWritingBot, normalizeWritingOptions, reviseWritingEnding, writingEndingMeta,
   writingForms, writingLengths, writingThemes, writingVoices,
 } from "./writing-bot.mjs";
 
 const byId = id => document.getElementById(id);
 const formatDate = options => new Intl.DateTimeFormat("tr-TR", { timeZone: "UTC", ...options });
 const dateFormat = formatDate({ day: "numeric", month: "long", year: "numeric" });
-const requestedDate = new URLSearchParams(window.location.search).get("metin");
-const archiveRequest = requestedDate !== null;
+const siteTitle = "Artakalan — Bir edebiyat günlüğü";
+const themeStorageKey = "artakalan-theme";
+const archivePageSize = 20;
+const archiveSearchLimit = 1500;
+const maxDraftHistory = 8;
 
 const copy = byId("copy-text");
+const copyLinkButton = byId("copy-link");
 const status = byId("copy-status");
 const body = byId("issue-body");
 const archiveList = byId("archive-list");
 const archiveMore = byId("archive-more");
+const archiveSearch = byId("archive-search");
+const archiveTheme = byId("archive-theme");
+const archiveCount = byId("archive-count");
+const archiveReset = byId("archive-reset");
+const quoteList = byId("quote-list");
+const quoteSearch = byId("quote-search");
+const quoteGenre = byId("quote-genre");
+const quoteCount = byId("quote-count");
+const quoteReset = byId("quote-reset");
+const quoteCopyLive = byId("quote-copy-live");
 const generate = byId("generate-text");
 const generatedText = byId("generated-text");
 const generatedStatus = byId("generated-copy-status");
 const notes = byId("reading-notes");
+const readingSearch = byId("reading-search");
 const periodFilter = byId("reading-period");
 const genreFilter = byId("reading-genre");
+const withIssueFilter = byId("reading-with-issue");
+const readingCount = byId("reading-count");
+const readingReset = byId("reading-reset");
 const panels = Array.from(document.querySelectorAll(".view"));
 const navLinks = Array.from(document.querySelectorAll("[data-view]"));
 const notesById = new Map(readings.map(reading => [reading.id, reading]));
-const issuesByReading = new Map(issues.filter(issue => issue.reading).map(issue => [issue.reading, issue]));
+const themeLabels = new Map(writingThemes.map(item => [item.id, item.label]));
+const voiceLabels = new Map(writingVoices.map(item => [item.id, item.label]));
+const formLabels = new Map(writingForms.map(item => [item.id, item.label]));
+const lengthLabels = new Map(writingLengths.map(item => [item.id, item.label]));
 const noteEntries = new Map();
 const quoteEntries = new Map();
 const copyRequests = new WeakMap();
 const quickWrite = createWritingBot();
-const archivePageSize = 20;
 
 let activeIssue;
 let activeDay;
 let activePanel;
 let archiveCursor;
 let generatedIssue;
+let featuredQuoteIndex = 0;
+let linkedReadingIds = new Set();
 
 function element(tag, className, content) {
   const node = document.createElement(tag);
   if (className) node.className = className;
-  if (content) node.append(content);
+  if (content !== undefined && content !== "") node.append(content);
   return node;
 }
 
-function endingSeparator(issue) {
-  return issue.endingSeparator ?? (issue.endingBreak ? "\n\n" : " ");
+function formatIssueDate(date) {
+  return dateFormat.format(new Date(date));
 }
 
-function issueText(issue) {
-  return issue.ending ? issue.text + endingSeparator(issue) + issue.ending : issue.text;
+function getRequestedDate() {
+  return new URLSearchParams(window.location.search).get("metin");
+}
+
+function isArchiveView() {
+  const requested = getRequestedDate();
+  return requested !== null && requested !== activeDay;
 }
 
 function issueParagraphs(issue) {
@@ -65,27 +98,112 @@ function issueParagraphs(issue) {
   return paragraphs;
 }
 
-function issueUrl(issue) {
-  return `?metin=${issue.date}#metin`;
+function issueUrl(date) {
+  return date === activeDay ? "./#metin" : `?metin=${date}#metin`;
 }
 
-function archiveExcerpt(issue) {
-  if (issue.teaser) return issue.teaser.replace(/\s+/g, " ");
-  const [first, second] = issueText(issue).split("\n\n", 2);
-  const opening = first.replace(/\s+/g, " ");
-  const limit = 185;
-  if (opening.length > limit) return `${opening.slice(0, limit).replace(/\s+\S*$/, "")}…`;
-  return second === undefined ? opening : `${opening}…`;
+function externalLinkLabel(label, url) {
+  return isPdfUrl(url) ? `${label} (PDF)` : label;
+}
+
+function readingLabel(readingId) {
+  const reading = notesById.get(readingId);
+  return reading ? `${reading.author} ${reading.work}` : "";
+}
+
+function resetCopy(feedback) {
+  const previous = copyRequests.get(feedback);
+  if (previous?.timer) clearTimeout(previous.timer);
+  copyRequests.delete(feedback);
+  feedback.textContent = "";
+}
+
+async function copyPlainText(text, feedback, fallbackNode, successMessage) {
+  const previous = copyRequests.get(feedback);
+  if (previous?.timer) clearTimeout(previous.timer);
+  const request = { timer: null };
+  copyRequests.set(feedback, request);
+
+  const announce = message => {
+    if (copyRequests.get(feedback) !== request) return;
+    feedback.textContent = message;
+    request.timer = setTimeout(() => {
+      if (copyRequests.get(feedback) === request) feedback.textContent = "";
+    }, 4000);
+  };
+
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+    await navigator.clipboard.writeText(text);
+    announce(successMessage);
+    return;
+  } catch {
+    if (copyRequests.get(feedback) !== request) return;
+  }
+
+  try {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.append(area);
+    area.select();
+    const copied = document.execCommand("copy");
+    area.remove();
+    if (copied) {
+      announce(successMessage);
+      return;
+    }
+  } catch {}
+
+  if (fallbackNode) {
+    const selection = window.getSelection();
+    if (selection) {
+      const range = document.createRange();
+      range.selectNodeContents(fallbackNode);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      announce("Metin seçildi. Tarayıcınızın kopyalama komutunu kullanabilirsiniz.");
+      return;
+    }
+  }
+  announce("Kopyalama başarısız oldu.");
+}
+
+function copyIssue(issue, feedback, content) {
+  if (!issue) return;
+  const formatted = issue.date ? formatIssueDate(issue.date) : "";
+  copyPlainText(formatIssueShareText(issue, formatted), feedback, content, "Metin panoya kopyalandı.");
+}
+
+function copyIssuePermalink() {
+  if (!activeIssue?.date) return;
+  const permalink = new URL(`?metin=${activeIssue.date}#metin`, window.location.href).href;
+  copyPlainText(permalink, status, null, "Bağlantı panoya kopyalandı.");
 }
 
 function archiveEntry(issue) {
-  const time = element("time", "", dateFormat.format(new Date(issue.date)));
+  const time = element("time", "", formatIssueDate(issue.date));
   time.dateTime = issue.date;
 
   const link = element("a", "archive-row", time);
-  link.href = issueUrl(issue);
+  link.href = issueUrl(issue.date);
   const summary = element("div", "archive-summary");
-  if (issue.title) summary.append(element("strong", "", issue.title));
+  const reading = notesById.get(issue.reading);
+
+  if (issue.title || issue.theme || reading || issue.generated) {
+    const meta = element("div", "archive-meta");
+    if (issue.title) meta.append(element("strong", "", issue.title));
+    if (issue.theme) meta.append(element("span", "archive-badge", issue.theme));
+    if (issue.generated) meta.append(element("span", "archive-badge", "Otomatik üretim"));
+    if (reading) {
+      const readingName = reading.author === "Anonim" ? reading.work : reading.author;
+      meta.append(element("span", "archive-badge archive-badge--reading", `Okuma izi: ${readingName}`));
+    }
+    summary.append(meta);
+  }
+
   summary.append(element("p", "", archiveExcerpt(issue)));
   link.append(summary);
 
@@ -99,29 +217,53 @@ function quoteFigure(quote, featured = false) {
   const credit = element("p", "quote-credit", `${quote.author}, `);
   credit.append(element("cite", "", quote.work));
   const caption = element("figcaption", "", credit);
-  const source = element("a", "text-link", featured ? "Alıntının künyesi" : quote.reference);
+  const label = featured ? "Alıntının künyesi" : externalLinkLabel(quote.reference, quote.url);
+  const source = element("a", "text-link", label);
   source.href = featured ? `#alinti-${quote.id}` : quote.url;
+  if (!featured) source.rel = "noopener noreferrer";
   caption.append(source);
   figure.append(passage, caption);
   return figure;
 }
 
 function quoteEntry(quote) {
-  const item = element("li", "quote-entry", element("p", "quote-genre", quote.genre));
+  const item = element("li", "quote-entry");
   item.id = `alinti-${quote.id}`;
   item.tabIndex = -1;
-  item.append(quoteFigure(quote));
-  quoteEntries.set(item.id, item);
+
+  const head = element("div", "quote-entry-head", element("p", "quote-genre", quote.genre));
+  item.append(head, quoteFigure(quote));
+
+  const actions = element("div", "quote-card-actions");
+  if (quote.reading && notesById.has(quote.reading)) {
+    const readingLink = element("a", "text-link", "Okuma izi");
+    readingLink.href = `#okuma-${quote.reading}`;
+    actions.append(readingLink);
+  }
+  const copyButton = element("button", "text-link", "Alıntıyı kopyala");
+  copyButton.type = "button";
+  const copyNote = element("span", "quote-copy-note");
+  copyButton.addEventListener("click", () => {
+    copyPlainText(formatQuoteShareText(quote), copyNote, item.querySelector("blockquote"), "Kopyalandı.");
+    quoteCopyLive.textContent = `${quote.author} alıntısı panoya kopyalandı.`;
+  });
+  actions.append(copyButton, copyNote);
+  item.append(actions);
+
+  quoteEntries.set(item.id, { quote, item });
   return item;
 }
 
 function readingEntry(reading) {
   const title = element("span", "note-title", `${reading.author}, `);
   title.append(element("cite", "", reading.work));
-  const summary = element("summary", "", title);
+  const statusBadge = element("span", "note-status");
+  statusBadge.hidden = true;
+  const summaryInner = element("span", "note-summary-inner", title);
+  summaryInner.append(statusBadge);
+  const summary = element("summary", "", summaryInner);
   const entry = element("details", "", summary);
   entry.id = `okuma-${reading.id}`;
-  entry.open = Boolean(reading.preview);
 
   const content = element("div", "note-content");
   const metadata = [reading.period, reading.genre].filter(Boolean).join(" · ");
@@ -131,50 +273,234 @@ function readingEntry(reading) {
     element("p", "", reading.note),
   );
 
-  const source = element("a", "text-link", "Kaynağı aç");
+  const sampleHost = element("div");
+  sampleHost.hidden = true;
+  content.append(sampleHost);
+
+  const source = element("a", "text-link", externalLinkLabel("Kaynağı aç", reading.url));
   source.href = reading.url;
+  source.rel = "noopener noreferrer";
   const links = element("div", "note-links", source);
-  const relatedIssue = issuesByReading.get(reading.id);
-  let publishedLink;
-  let sample;
-
-  if (relatedIssue) {
-    publishedLink = element("a", "text-link", "Artakalan metnini oku");
-    publishedLink.href = issueUrl(relatedIssue);
-    links.append(publishedLink);
-
-    if (reading.preview) {
-      sample = element("div", "note-sample", element("p", "", "Yazı denemesi"));
-      const passage = element("blockquote");
-      passage.append(...issueParagraphs(relatedIssue));
-      sample.append(passage);
-      content.append(sample);
-    }
-  }
-
   content.append(links);
   entry.append(content);
-  noteEntries.set(entry.id, { reading, entry, relatedIssue, publishedLink, sample });
+
+  noteEntries.set(entry.id, { reading, entry, statusBadge, links, source, sampleHost, autoOpened: false });
   return entry;
 }
 
 function addFilterOptions(select, values) {
+  const existing = new Set(Array.from(select.options, opt => opt.value));
   for (const value of new Set(values.filter(Boolean))) {
+    if (existing.has(value)) continue;
     const option = element("option", "", value);
     option.value = value;
     select.append(option);
   }
 }
 
-function filterReadings() {
-  let hasResults = false;
-  for (const { reading, entry } of noteEntries.values()) {
-    const matches = (!periodFilter.value || reading.period === periodFilter.value)
-      && (!genreFilter.value || reading.genre === genreFilter.value);
-    entry.hidden = !matches;
-    hasResults ||= matches;
+function updateDocumentTitle() {
+  if (!activePanel) return;
+  if (activePanel.id === "metin") {
+    if (isArchiveView() && activeIssue) {
+      const prefix = activeIssue.title ? `${activeIssue.title} · ` : "";
+      document.title = `${prefix}${formatIssueDate(activeIssue.date)} — Artakalan`;
+    } else if (isArchiveView()) {
+      document.title = "Metin bulunamadı — Artakalan";
+    } else {
+      document.title = siteTitle;
+    }
+    return;
   }
-  byId("reading-empty").hidden = hasResults;
+  const titles = {
+    arsiv: "Arşiv — Artakalan",
+    alintilar: "Alıntılar — Artakalan",
+    "okuma-defteri": "Okuma defteri — Artakalan",
+    "yazi-botu": "Yazı botu — Artakalan",
+  };
+  document.title = titles[activePanel.id] ?? siteTitle;
+}
+
+function syncArchiveThemes(today) {
+  const pastThemes = issues
+    .filter(issue => issue.date < today && issue.theme)
+    .map(issue => issue.theme)
+    .sort((first, second) => first.localeCompare(second, "tr"));
+  addFilterOptions(archiveTheme, pastThemes);
+}
+
+function countPublishedArchive(today) {
+  const todayDay = calendarDay(today);
+  if (!Number.isFinite(todayDay)) return 0;
+  const editorialPast = issues.filter(
+    issue => issue.date < today && calendarDay(issue.date) < firstGeneratedDay,
+  ).length;
+  const generatedPast = Math.max(0, todayDay - firstGeneratedDay);
+  return editorialPast + generatedPast;
+}
+
+function isArchiveFiltered() {
+  return Boolean(archiveSearch.value.trim() || archiveTheme.value);
+}
+
+function renderArchive() {
+  const today = activeDay;
+  const filtered = isArchiveFiltered();
+  archiveReset.hidden = !filtered;
+  archiveList.replaceChildren();
+
+  if (!filtered) {
+    archiveCursor = calendarDay(today) - 1;
+    appendArchivePage();
+    const total = countPublishedArchive(today);
+    archiveCount.textContent = total ? `${total} yayımlanmış metin` : "";
+    byId("archive-empty").textContent = "Metinler yayımlandıkça burada birikecek.";
+    return;
+  }
+
+  archiveMore.hidden = true;
+  const yesterday = dateFromDay(calendarDay(today) - 1);
+  const allPast = publishedOn(yesterday, archiveSearchLimit);
+  const matches = filterArchiveList(allPast, {
+    theme: archiveTheme.value,
+    query: archiveSearch.value,
+  }, readingLabel);
+
+  archiveList.append(...matches.map(archiveEntry));
+  archiveCount.textContent = `${matches.length} / ${allPast.length} metin`;
+  const empty = byId("archive-empty");
+  empty.textContent = "Bu arama veya tema için arşiv metni bulunamadı.";
+  empty.hidden = matches.length > 0;
+}
+
+function appendArchivePage(moveFocus = false) {
+  const page = publishedOn(dateFromDay(archiveCursor), archivePageSize + 1);
+  const rows = page.slice(0, archivePageSize).map(archiveEntry);
+  archiveList.append(...rows);
+  archiveMore.hidden = page.length <= archivePageSize;
+  if (!archiveMore.hidden) archiveCursor = calendarDay(page[archivePageSize].date);
+  byId("archive-empty").hidden = Boolean(archiveList.childElementCount);
+  if (moveFocus) rows[0]?.firstElementChild.focus();
+}
+
+function filterQuotes() {
+  const query = quoteSearch.value;
+  const genre = quoteGenre.value;
+  const filtered = Boolean(query.trim() || genre);
+  const matchingIds = new Set(filterQuoteList(quotes, { genre, query }).map(quote => `alinti-${quote.id}`));
+  const visible = [];
+
+  for (const [id, { item }] of quoteEntries) {
+    const show = matchingIds.has(id);
+    item.hidden = !show;
+    item.classList.remove("quote-entry--lead", "quote-entry--span");
+    if (show) visible.push(item);
+  }
+
+  if (visible.length > 0) {
+    visible[0].classList.add("quote-entry--lead");
+    if (visible.length % 2 === 1) visible.at(-1).classList.add("quote-entry--span");
+  }
+
+  quoteReset.hidden = !filtered;
+  quoteCount.textContent = filtered
+    ? `${visible.length} / ${quotes.length} alıntı`
+    : `${quotes.length} alıntı`;
+
+  const empty = byId("quote-empty");
+  empty.textContent = quotes.length
+    ? "Bu arama veya tür için alıntı bulunamadı."
+    : "Alıntılar yayımlandıkça burada birikecek.";
+  empty.hidden = visible.length > 0;
+}
+
+function syncReadingEntries(today) {
+  const issueMap = readingIssuesMap(issues, today, {
+    dailyScenes: scenes,
+    firstGeneratedDay,
+    issueOn,
+  });
+  linkedReadingIds = new Set();
+
+  for (const state of noteEntries.values()) {
+    const { reading, entry, statusBadge, links, source, sampleHost } = state;
+    const related = issueMap.get(reading.id) ?? [];
+    const published = related.filter(issue => issue.date <= today);
+    const upcoming = related.find(issue => issue.date > today);
+
+    links.replaceChildren(source);
+    if (published.length > 0) {
+      linkedReadingIds.add(reading.id);
+      for (const issue of published) {
+        const label = published.length === 1
+          ? "Artakalan metnini oku"
+          : `Artakalan metni (${formatIssueDate(issue.date)})`;
+        const link = element("a", "text-link", label);
+        link.href = issueUrl(issue.date);
+        links.append(link);
+      }
+      statusBadge.textContent = published.length === 1 ? "Metni yayımlandı" : `${published.length} metin`;
+      statusBadge.className = "note-status";
+      statusBadge.hidden = false;
+      sampleHost.replaceChildren();
+      sampleHost.hidden = true;
+      if (state.autoOpened) {
+        entry.open = false;
+        state.autoOpened = false;
+      }
+    } else if (reading.preview && upcoming) {
+      statusBadge.textContent = "Önizleme";
+      statusBadge.className = "note-status note-status--preview";
+      statusBadge.hidden = false;
+      const sample = element("div", "note-sample", element("p", "", "Yazı denemesi"));
+      const passage = element("blockquote");
+      passage.append(...issueParagraphs(upcoming));
+      sample.append(passage);
+      sampleHost.replaceChildren(sample);
+      sampleHost.hidden = false;
+      if (!state.autoOpened) {
+        entry.open = true;
+        state.autoOpened = true;
+      }
+    } else {
+      statusBadge.hidden = true;
+      sampleHost.replaceChildren();
+      sampleHost.hidden = true;
+    }
+  }
+}
+
+function filterReadings() {
+  const filters = {
+    period: periodFilter.value,
+    genre: genreFilter.value,
+    query: readingSearch.value,
+    onlyWithIssue: withIssueFilter.checked,
+  };
+  const active = Boolean(filters.period || filters.genre || filters.query.trim() || filters.onlyWithIssue);
+  const matchingIds = new Set(filterReadingList(readings, filters, linkedReadingIds).map(reading => `okuma-${reading.id}`));
+  const { periods: validPeriods, genres: validGenres } = availableReadingOptions(readings, filters, linkedReadingIds);
+
+  for (const option of periodFilter.options) {
+    if (!option.value) continue;
+    option.disabled = !validPeriods.has(option.value) && option.value !== filters.period;
+  }
+  for (const option of genreFilter.options) {
+    if (!option.value) continue;
+    option.disabled = !validGenres.has(option.value) && option.value !== filters.genre;
+  }
+
+  let count = 0;
+  for (const [id, { entry }] of noteEntries) {
+    const matches = matchingIds.has(id);
+    entry.hidden = !matches;
+    if (matches) count++;
+  }
+
+  readingReset.hidden = !active;
+  readingCount.textContent = active
+    ? `${count} / ${readings.length} okuma notu`
+    : `${readings.length} okuma notu`;
+  byId("reading-empty").hidden = count > 0;
 }
 
 function showView(moveFocus = false) {
@@ -188,7 +514,7 @@ function showView(moveFocus = false) {
   for (const view of panels) view.hidden = view !== panel;
   activePanel = panel;
 
-  const currentPage = panel.id === "metin" && archiveRequest ? "arsiv" : panel.id;
+  const currentPage = panel.id === "metin" && isArchiveView() ? "arsiv" : panel.id;
   for (const link of navLinks) {
     if (link.dataset.view === currentPage) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -196,12 +522,22 @@ function showView(moveFocus = false) {
 
   if (note) {
     if (note.entry.hidden) {
+      readingSearch.value = "";
       periodFilter.value = "";
       genreFilter.value = "";
+      withIssueFilter.checked = false;
       filterReadings();
     }
     note.entry.open = true;
   }
+  if (quote && quote.item.hidden) {
+    quoteSearch.value = "";
+    quoteGenre.value = "";
+    filterQuotes();
+  }
+
+  updateDocumentTitle();
+
   if (moveFocus || note || quote) {
     requestAnimationFrame(() => {
       if (activePanel !== panel) return;
@@ -209,38 +545,35 @@ function showView(moveFocus = false) {
         note.entry.querySelector("summary").focus({ preventScroll: true });
         note.entry.scrollIntoView({ block: "start" });
       } else if (quote) {
-        quote.focus({ preventScroll: true });
-        quote.scrollIntoView({ block: "start" });
+        quote.item.focus({ preventScroll: true });
+        quote.item.scrollIntoView({ block: "start" });
       } else {
         panel.querySelector("h1").focus({ preventScroll: true });
         window.scrollTo(0, 0);
       }
     });
+  } else if (fragment) {
+    requestAnimationFrame(() => {
+      if (activePanel === panel) window.scrollTo(0, 0);
+    });
   }
 }
 
-function appendArchivePage(moveFocus = false) {
-  const page = publishedOn(dateFromDay(archiveCursor), archivePageSize + 1);
-  const rows = page.slice(0, archivePageSize).map(archiveEntry);
-  archiveList.append(...rows);
-  archiveMore.hidden = page.length <= archivePageSize;
-  if (!archiveMore.hidden) archiveCursor = calendarDay(page[archivePageSize].date);
-  byId("archive-empty").hidden = Boolean(archiveList.childElementCount);
-  if (moveFocus) rows[0]?.firstElementChild.focus();
-}
-
-function renderFeaturedQuote(today) {
+function renderFeaturedQuote(resetToToday = false) {
   const selected = byId("selected-quote");
-  selected.hidden = archiveRequest || quotes.length === 0;
+  selected.hidden = isArchiveView() || quotes.length === 0;
   if (selected.hidden) return;
-  const index = ((calendarDay(today) % quotes.length) + quotes.length) % quotes.length;
-  byId("selected-quote-content").replaceChildren(quoteFigure(quotes[index], true));
+  if (resetToToday) {
+    featuredQuoteIndex = ((calendarDay(activeDay) % quotes.length) + quotes.length) % quotes.length;
+  }
+  byId("next-quote").hidden = quotes.length < 2;
+  byId("selected-quote-content").replaceChildren(quoteFigure(quotes[featuredQuoteIndex], true));
 }
 
-function render() {
-  const today = istanbulDate();
-  if (today === activeDay) return;
-  activeDay = today;
+function renderIssue() {
+  const today = activeDay;
+  const requestedDate = getRequestedDate();
+  const archiveRequest = isArchiveView();
 
   activeIssue = archiveRequest
     ? (requestedDate <= today ? issueOn(requestedDate) : undefined)
@@ -248,78 +581,100 @@ function render() {
 
   const label = byId("feature-label");
   const date = byId("issue-date");
+  const themeTag = byId("issue-theme");
   const title = byId("issue-title");
   const source = byId("issue-source");
   const back = byId("archive-back");
+  const pager = byId("issue-pager");
+  const prevLink = byId("issue-prev");
+  const nextLink = byId("issue-next");
   const reading = notesById.get(activeIssue?.reading);
 
   resetCopy(status);
   date.hidden = !activeIssue;
+  themeTag.textContent = activeIssue?.theme ?? "";
+  themeTag.hidden = !themeTag.textContent;
   source.hidden = !reading;
   copy.hidden = !activeIssue;
+  copyLinkButton.hidden = !activeIssue?.date;
   back.hidden = !archiveRequest;
   byId("issue-generated").hidden = !activeIssue?.generated;
   byId("generate-panel").hidden = archiveRequest;
-  byId("quote-empty").hidden = Boolean(quotes.length);
   byId("issue-actions").hidden = !activeIssue && !archiveRequest;
   title.textContent = activeIssue?.title ?? "";
   title.hidden = !title.textContent;
+  body.classList.toggle("issue-body--generated", Boolean(activeIssue?.generated));
   body.classList.toggle("issue-body--long", Boolean(activeIssue && (
     activeIssue.text.includes("\n") || issueText(activeIssue).length > 280
   )));
-  body.classList.toggle("issue-body--generated", Boolean(activeIssue?.generated));
 
   if (activeIssue) {
     if (archiveRequest) label.textContent = "Arşivden";
     else label.textContent = activeIssue.date === today ? "Bugünün metni" : "Son yayımlanan metin";
-    const issueDate = new Date(activeIssue.date);
     date.dateTime = activeIssue.date;
-    date.textContent = dateFormat.format(issueDate);
+    date.textContent = formatIssueDate(activeIssue.date);
     body.replaceChildren(...issueParagraphs(activeIssue));
     if (reading) source.href = `#okuma-${reading.id}`;
+
+    const { prev, next } = adjacentIssueDates(
+      activeIssue.date,
+      today,
+      firstEditorialDate,
+      candidate => Boolean(issueOn(candidate)),
+    );
+    prevLink.hidden = !prev;
+    if (prev) {
+      prevLink.href = issueUrl(prev);
+      prevLink.textContent = `← Önceki (${formatIssueDate(prev)})`;
+    }
+    nextLink.hidden = !next;
+    if (next) {
+      nextLink.href = issueUrl(next);
+      nextLink.textContent = next === today
+        ? "Bugünün metni →"
+        : `Sonraki (${formatIssueDate(next)}) →`;
+    }
+    pager.hidden = !prev && !next;
   } else {
     label.textContent = archiveRequest ? "Metin bulunamadı" : "Yakında";
     body.replaceChildren(element("p", "", archiveRequest
       ? "Bu tarihe ait yayımlanmış bir metin yok."
       : "İlk metin yakında burada."));
+    prevLink.hidden = true;
+    nextLink.hidden = true;
+    pager.hidden = true;
   }
 
-  archiveCursor = calendarDay(today) - 1;
-  archiveList.replaceChildren();
-  appendArchivePage();
-  renderFeaturedQuote(today);
-  for (const { relatedIssue, publishedLink, sample } of noteEntries.values()) {
-    if (!relatedIssue) continue;
-    const isPublished = relatedIssue.date <= today;
-    publishedLink.hidden = !isPublished;
-    if (sample) sample.hidden = isPublished;
-  }
+  renderFeaturedQuote(false);
+  updateDocumentTitle();
 }
 
-function resetCopy(feedback) {
-  copyRequests.delete(feedback);
-  feedback.textContent = "";
+function render(force = false) {
+  const today = istanbulDate();
+  const dayChanged = today !== activeDay;
+  if (!dayChanged && !force) return;
+  activeDay = today;
+  if (dayChanged && quotes.length > 0) {
+    featuredQuoteIndex = ((calendarDay(today) % quotes.length) + quotes.length) % quotes.length;
+  }
+
+  syncArchiveThemes(today);
+  syncReadingEntries(today);
+  filterReadings();
+  renderIssue();
+  renderArchive();
 }
 
-async function copyIssue(issue, feedback, content) {
-  if (!issue) return;
-  const credit = issue.date ? `Artakalan, ${dateFormat.format(new Date(issue.date))}` : "Artakalan";
-  const text = [issue.title, issueText(issue)].filter(Boolean).join("\n\n") + `\n— ${credit}`;
-  const request = {};
-  copyRequests.set(feedback, request);
-  try {
-    await navigator.clipboard.writeText(text);
-    if (copyRequests.get(feedback) === request) feedback.textContent = "Metin panoya kopyalandı.";
-  } catch {
-    if (copyRequests.get(feedback) !== request) return;
-    const selection = window.getSelection();
-    if (!selection) return;
-    const range = document.createRange();
-    range.selectNodeContents(content);
-    selection.removeAllRanges();
-    selection.addRange(range);
-    feedback.textContent = "Metin seçildi. Tarayıcınızın kopyalama komutunu kullanabilirsiniz.";
+function navigate(url, push = true) {
+  const next = new URL(url, window.location.href);
+  const current = window.location;
+  const searchChanged = next.search !== current.search;
+  const targetUrl = `${next.pathname}${next.search}${next.hash}`;
+  if (push && targetUrl !== `${current.pathname}${current.search}${current.hash}`) {
+    history.pushState(null, "", targetUrl);
   }
+  if (searchChanged) renderIssue();
+  showView(true);
 }
 
 function generateText() {
@@ -349,8 +704,13 @@ function setupWritingBot() {
   const readingLink = byId("writing-source");
   const rewrite = byId("rewrite-ending");
   const feedback = byId("writing-status");
+  const historyPanel = byId("writing-history");
+  const historyList = byId("writing-history-list");
+  const clearHistory = byId("clear-history");
+
   let draft;
   let preferredLength = "orta";
+  let draftHistory = [];
 
   for (const [select, choices] of [[theme, writingThemes], [voice, writingVoices],
     [kind, writingForms], [length, writingLengths]]) {
@@ -361,6 +721,46 @@ function setupWritingBot() {
     }
   }
 
+  function draftMetaText(item) {
+    return [
+      themeLabels.get(item.theme),
+      voiceLabels.get(item.voice),
+      formLabels.get(item.form),
+      lengthLabels.get(item.length),
+    ].filter(Boolean).join(" · ");
+  }
+
+  function updateRewriteButton() {
+    if (!draft?.ending) {
+      rewrite.hidden = true;
+      return;
+    }
+    const { index, total } = writingEndingMeta(draft);
+    rewrite.hidden = total < 2;
+    rewrite.textContent = total >= 2 && index > 0
+      ? `Finali değiştir (${index}/${total})`
+      : "Finali değiştir";
+  }
+
+  function renderHistory() {
+    historyPanel.hidden = draftHistory.length < 2;
+    if (historyPanel.hidden) return;
+    historyList.replaceChildren(...draftHistory.map(entry => {
+      const button = element("button", "writing-history-item");
+      button.type = "button";
+      if (entry === draft) button.setAttribute("aria-current", "true");
+      button.append(
+        element("span", "writing-history-title", entry.title),
+        element("span", "writing-history-meta", draftMetaText(entry)),
+      );
+      button.addEventListener("click", () => {
+        draft = entry;
+        displayDraft(true);
+      });
+      return element("li", "", button);
+    }));
+  }
+
   function updateLength() {
     const supported = normalizeWritingOptions({ form: kind.value, length: "uzun" }).length === "uzun";
     length.disabled = !supported;
@@ -368,15 +768,18 @@ function setupWritingBot() {
   }
 
   function displayDraft(moveFocus) {
+    const meta = element("p", "writing-output-meta", draftMetaText(draft));
     const title = element("h2", "", draft.title);
     title.tabIndex = -1;
-    output.replaceChildren(title, ...issueParagraphs(draft));
+    output.dataset.form = draft.form;
+    output.replaceChildren(meta, title, ...issueParagraphs(draft));
     output.hidden = false;
     controls.hidden = false;
     const reading = notesById.get(draft.reading);
     readingLink.hidden = !reading;
     if (reading) readingLink.href = `#okuma-${reading.id}`;
-    rewrite.hidden = !draft.ending;
+    updateRewriteButton();
+    renderHistory();
     resetCopy(feedback);
     if (moveFocus) title.focus();
   }
@@ -388,15 +791,56 @@ function setupWritingBot() {
   form.addEventListener("submit", event => {
     event.preventDefault();
     draft = write({ theme: theme.value, voice: voice.value, form: kind.value, length: length.value });
+    draftHistory = [draft, ...draftHistory].slice(0, maxDraftHistory);
     displayDraft(true);
   });
   rewrite.addEventListener("click", () => {
-    draft = reviseWritingEnding(draft);
+    const revised = reviseWritingEnding(draft);
+    const historyIndex = draftHistory.indexOf(draft);
+    draft = revised;
+    if (historyIndex >= 0) draftHistory[historyIndex] = revised;
     displayDraft(false);
-    feedback.textContent = "Final yenilendi.";
+    const { index, total } = writingEndingMeta(draft);
+    feedback.textContent = total >= 2 && index > 0
+      ? `Final yenilendi (${index}/${total}).`
+      : "Final yenilendi.";
   });
   byId("copy-writing").addEventListener("click", () => copyIssue(draft, feedback, output));
+  clearHistory.addEventListener("click", () => {
+    draftHistory = draft ? [draft] : [];
+    renderHistory();
+  });
   form.hidden = false;
+}
+
+function setupTheme() {
+  const toggle = byId("theme-toggle");
+  const metaTheme = byId("theme-color");
+  const media = window.matchMedia?.("(prefers-color-scheme: dark)");
+
+  function effectiveTheme() {
+    const explicit = document.documentElement.dataset.theme;
+    if (explicit === "dark" || explicit === "light") return explicit;
+    return media?.matches ? "dark" : "light";
+  }
+
+  function syncThemeUi() {
+    const dark = effectiveTheme() === "dark";
+    toggle.textContent = dark ? "Açık" : "Koyu";
+    toggle.setAttribute("aria-label", dark ? "Açık temaya geç" : "Koyu temaya geç");
+    toggle.setAttribute("aria-pressed", String(dark));
+    if (metaTheme) metaTheme.setAttribute("content", dark ? "#191518" : "#f8f3ea");
+  }
+
+  toggle.hidden = false;
+  syncThemeUi();
+  toggle.addEventListener("click", () => {
+    const next = effectiveTheme() === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem(themeStorageKey, next); } catch {}
+    syncThemeUi();
+  });
+  media?.addEventListener?.("change", syncThemeUi);
 }
 
 notes.append(...readings.map(readingEntry));
@@ -406,18 +850,94 @@ addFilterOptions(periodFilter, [...periods, ...availablePeriods].filter(period =
 addFilterOptions(genreFilter, readings.map(reading => reading.genre).filter(Boolean)
   .sort((first, second) => first.localeCompare(second, "tr")));
 byId("reading-filters").hidden = false;
+readingSearch.addEventListener("input", filterReadings);
 periodFilter.addEventListener("change", filterReadings);
 genreFilter.addEventListener("change", filterReadings);
-byId("quote-list").append(...quotes.map(quoteEntry));
+withIssueFilter.addEventListener("change", filterReadings);
+readingReset.addEventListener("click", () => {
+  readingSearch.value = "";
+  periodFilter.value = "";
+  genreFilter.value = "";
+  withIssueFilter.checked = false;
+  filterReadings();
+});
+
+quoteList.append(...quotes.map(quoteEntry));
+addFilterOptions(quoteGenre, quotes.map(quote => quote.genre).filter(Boolean)
+  .sort((first, second) => first.localeCompare(second, "tr")));
+byId("quote-filters").hidden = quotes.length === 0;
+quoteSearch.addEventListener("input", filterQuotes);
+quoteGenre.addEventListener("change", filterQuotes);
+quoteReset.addEventListener("click", () => {
+  quoteSearch.value = "";
+  quoteGenre.value = "";
+  filterQuotes();
+});
+filterQuotes();
+
+byId("archive-filters").hidden = false;
+archiveSearch.addEventListener("input", renderArchive);
+archiveTheme.addEventListener("change", renderArchive);
+archiveReset.addEventListener("click", () => {
+  archiveSearch.value = "";
+  archiveTheme.value = "";
+  renderArchive();
+});
+
+setupTheme();
 setupWritingBot();
-render();
+render(true);
 showView();
+
 copy.addEventListener("click", () => copyIssue(activeIssue, status, byId("issue-article")));
+copyLinkButton.addEventListener("click", copyIssuePermalink);
 generate.addEventListener("click", generateText);
 byId("copy-generated").addEventListener("click", () => copyIssue(generatedIssue, generatedStatus, generatedText));
+byId("next-quote").addEventListener("click", () => {
+  if (quotes.length < 2) return;
+  featuredQuoteIndex = (featuredQuoteIndex + 1) % quotes.length;
+  renderFeaturedQuote(false);
+});
 archiveMore.addEventListener("click", () => appendArchivePage(true));
+
+document.addEventListener("click", event => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+    return;
+  }
+  const link = event.target.closest?.("a[href]");
+  if (!link || link.target || link.hasAttribute("download")) return;
+  const href = link.getAttribute("href");
+  if (!href || href.endsWith(".xml")) return;
+  const url = new URL(link.href, window.location.href);
+  if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return;
+  if (url.hash === "#icerik") return;
+  event.preventDefault();
+  navigate(url, true);
+});
+
+document.addEventListener("keydown", event => {
+  if (activePanel?.id !== "metin" || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  const target = event.target;
+  if (target?.closest?.("input, textarea, select, button, [contenteditable]")) return;
+  const navLink = event.key === "ArrowLeft" ? byId("issue-prev") : byId("issue-next");
+  if (!navLink || navLink.hidden || !navLink.href) return;
+  event.preventDefault();
+  navigate(navLink.href, true);
+});
+
+window.addEventListener("load", () => {
+  const fragment = location.hash.slice(1);
+  if (fragment && fragment !== "icerik" && !noteEntries.has(fragment) && !quoteEntries.has(fragment)) {
+    window.scrollTo(0, 0);
+  }
+}, { once: true });
+window.addEventListener("popstate", () => {
+  renderIssue();
+  showView(false);
+});
 window.addEventListener("hashchange", () => showView(true));
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) render();
 });
-setInterval(render, 30_000);
+setInterval(() => render(), 30_000);

@@ -5,6 +5,8 @@ import { issueOn, issues, istanbulDate, publishedOn } from "../dist/issues.mjs";
 import { quotes } from "../dist/quotes.mjs";
 import { readings } from "../dist/readings.mjs";
 import { scenes } from "../dist/scenes.mjs";
+import { writingScenesA } from "../dist/writing-scenes-a.mjs";
+import { writingScenesB } from "../dist/writing-scenes-b.mjs";
 
 test("İstanbul'da gece yarısı yayın gününü değiştirir", () => {
   const before = istanbulDate(new Date("2026-12-14T20:59:59Z"));
@@ -72,5 +74,37 @@ test("üretim sahneleri ve alıntılar benzersiz kimlik ve kaynak bilgisi taşı
   for (const quote of quotes) {
     assert.equal(new URL(quote.url).protocol, "https:");
     assert.ok(quote.author && quote.work && quote.reference);
+    assert.ok(!quote.reading || readingIds.has(quote.reading), quote.id);
+  }
+});
+
+test("editoryal kayıtlar ve okuma notları veri bütünlüğünü korur", () => {
+  const readingIds = new Set(readings.map(reading => reading.id));
+  assert.equal(readingIds.size, readings.length);
+  for (const reading of readings) {
+    assert.equal(new URL(reading.url).protocol, "https:", reading.id);
+    for (const field of ["author", "work", "period", "genre", "passage", "note"]) {
+      assert.ok(typeof reading[field] === "string" && reading[field].trim(), `${reading.id}.${field}`);
+    }
+  }
+
+  for (let index = 0; index < issues.length; index++) {
+    const issue = issues[index];
+    assert.ok(Number.isFinite(calendarDay(issue.date)), issue.date);
+    assert.ok(issue.text.trim().length > 0, issue.date);
+    assert.ok(!issue.reading || readingIds.has(issue.reading), issue.date);
+    if (index > 0) {
+      assert.ok(issues[index - 1].date < issue.date, `sıra hatası: ${issue.date}`);
+    }
+  }
+
+  const referencedReadings = new Set([
+    ...issues.map(issue => issue.reading),
+    ...scenes.map(scene => scene.reading),
+    ...writingScenesA.map(scene => scene.reading),
+    ...writingScenesB.map(scene => scene.reading),
+  ].filter(Boolean));
+  for (const reading of readings) {
+    assert.ok(referencedReadings.has(reading.id), `bağlantısız okuma notu: ${reading.id}`);
   }
 });

@@ -150,3 +150,12 @@ export function reviseWritingEnding(issue) {
   const next = (endings.indexOf(issue.ending) + 1) % endings.length;
   return { ...issue, ending: endings[next] };
 }
+
+export function writingEndingMeta(issue) {
+  if (!issue?.ending) return { index: 0, total: 0 };
+  const scene = scenesById.get(issue.scene);
+  if (!scene) return { index: 0, total: 0 };
+  const endings = partsFor(scene, issue.form).ending;
+  const position = endings.indexOf(issue.ending);
+  return { index: position >= 0 ? position + 1 : 0, total: endings.length };
+}

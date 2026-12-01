@@ -815,4 +815,276 @@ export const writingScenesB = [
       ],
     },
   },
+  {
+    id: "bencileyin-pencere",
+    title: "Bir başkası",
+    theme: "ayrilik",
+    voice: "ben",
+    reading: "mihri-hatun",
+    beats: {
+      opening: [
+        "Gecenin ikisinde mutfak penceresinden sokağa baktım. Kendi kendime, bu saatte ayakta kalan bir tek ben miyim, diye sordum.",
+        "Soğuyan çaydanlığın yanında otururken, herkesin uyuduğu bu evde bir tek benim mi uykum kaçtı, diye düşündüm.",
+        "Pencere pervazına dirseğimi dayadım. Kendi sesimden başka ses çıkmayan odada, yalnız kalan bir tek ben miyim, diye mırıldandım.",
+      ],
+      detail: [
+        "Duvarın kireci kalorifer borusunun üstünde ince ince kabarmıştı. Evin içi de benim gibi sabaha kadar aynı sıcaklığı tutmaya çalışıyordu.",
+        "Buzdolabının motoru durunca mutfağın dört duvarı birden yaklaştı. Masadaki iki boş bardak benden önce susmuş gibi duruyordu.",
+        "Perdenin aralığından sokak lambasının sarı çizgisi tezgâha vuruyordu. Çayın dibindeki dem, saatlerdir kimseyi beklemediğini belli ediyordu.",
+      ],
+      tension: [
+        "Karşı apartmanın bütün pencereleri karanlıktı. Kendi talihime şaşmak, odadaki sessizliği biraz daha büyütüyordu.",
+        "İçerideki duvarlara bakıp aynı soruyu iki kez daha tekrarladım. Cevap vermeyen yalnızca ev değil, bütün mahalle gibiydi.",
+        "Işığı söndürmeye elim varmadı. Sanki lambayı kapatsam kendi yalnızlığımı da görmezden gelmiş olacaktım.",
+      ],
+      turn: [
+        "Tam perdeyi çekecektim ki karşı binanın üçüncü katında bir mutfak ışığı yandı. Bir el camdaki buğuyu avucuyla sildi.",
+        "Sokağın köşesindeki balkonda bir kibrit çakıldı. Ardından iki kat aşağıda bir başka pencere aralandı.",
+        "Karşı çatı katının perdesi kıpırdadı. Bir kadın da elinde kupayla benim gibi boş sokağa bakmaya başladı.",
+      ],
+      aftermath: [
+        "Ondan gözümü kaçırmadım. İkimizin arasında yalnızca karanlık bir asfalt ve aynı saatte kaynayan iki çaydanlık vardı.",
+        "Bardağıma yeniden sıcak su koydum. Bu kez odanın duvarları üstüme gelmiyor, karşı pencereye kadar açılıyordu.",
+        "Sabaha doğru ilk servis aracı geçerken karşıdaki ışık hâlâ yanıyordu. Işığı söndürmeden önce başımla hafifçe selam verdim.",
+      ],
+      ending: [
+        "Başta kendime sorduğum soruyu o gece bütün pencerelere sordum.",
+        "Benim gibi bekleyen biri daha vardı; ikimiz de adını bilmeden sabahladık.",
+        "Aynı soru döndü dolaştı, karşı camdan bana geri baktı.",
+      ],
+    },
+    sayings: {
+      opening: [
+        "Gece yarısı bir tek ben uyanığım sandım.",
+        "Kendi duvarlarıma bakıp yalnızlığıma şaştım.",
+        "Mutfak penceresinden boş sokağa baktım.",
+      ],
+      ending: [
+        "Karşı camda yanan ışık aynı soruyu bana sordu.",
+        "Sabaha kadar iki ayrı evde aynı çay soğudu.",
+        "Kendi hâlim sandığım şey bütün sokağın hâliymiş.",
+      ],
+    },
+    dialogues: [
+      "— Bu saatte hâlâ ayakta mısın?\n— Karşıdaki ışık sönmeyince ben de yatmadım.",
+      "— Yalnız mıydın bütün gece?\n— Önce öyle sandım. Sonra üçüncü katın ışığı yandı.",
+      "— Çay taze mi?\n— Sabaha kadar bekleyen herkes için taze.",
+    ],
+    verses: {
+      opening: [
+        "bir tek ben mi kaldım\nbu soğuk pencerenin önünde",
+        "duvarlar susuyor\nçaydanlık kendi kendine soğuyor",
+        "gecenin ikisinde\nkendi sesime şaşıyorum",
+      ],
+      ending: [
+        "karşı camda bir ışık\naynı soruyu bana çeviriyor",
+        "benim gibi uyanık\nbir pencere daha yanıyor",
+        "bütün sokak susarken\niki perde aynı anda kıpırdıyor",
+      ],
+    },
+  },
+  {
+    id: "konugun-sehri",
+    title: "Başka bir avlu",
+    theme: "hafiza",
+    voice: "ben",
+    reading: "zafer-hanim",
+    beats: {
+      opening: [
+        "Yağmur bastırınca apartmana yeni taşınan Rana’yı bir bardak sıcak çay için içeri çağırdım. İkimiz de mutfak masasına henüz yabancıydık.",
+        "Kapıda poşetlerini taşımasına yardım ettiğim Rana’yı soluklansın diye eve buyur ettim. İlk beş dakika yalnızca sokağın yokuşundan konuştuk.",
+        "Alt kata yeni gelen Rana’yı akşamüstü kahveye davet ettim. Koltuğun ucuna iliştirdiğinde yalnızca yarım saat kalacağını söylemişti.",
+      ],
+      detail: [
+        "Masanın ortasında iki ince belli bardak ve henüz açılmamış bir bisküvi paketi duruyordu. Dışarıda yağmur oluklardan taşarak iniyordu.",
+        "Pencereden karşıdaki beton duvar ve ıslak çamaşır telleri görünüyordu. Rana fincanı iki avucunun arasına alıp buharına baktı.",
+        "Evde henüz alışamadığı yeni bir koku vardı; kolilerden yeni çıkmış battaniyeler gibi. Rana konuşurken parmağıyla masa örtüsünün desenini izliyordu.",
+      ],
+      tension: [
+        "Ona semtin pazarını, fırınını, otobüs saatlerini anlatıyordum. Bir yerde sözümün ortasında durup kendi çocukluğundaki fırının kokusunu hatırladı.",
+        "İstanbul’un neminden yakınırken Rana başını kaldırdı. Bizim avluda yağmur taşları böyle karartmazdı, dedi.",
+        "Söz bende sandığım sırada, çayını bırakıp eski evinin ahşap kapısını tarif etmeye başladı. Bütün cümlelerim yarım kaldı.",
+      ],
+      turn: [
+        "O anlattıkça ben soru sormayı bıraktım. Söz tamamen ona geçti; mutfak masasının üstünde çocukluğunun uzak limanı ve taş avlusu kuruldu.",
+        "Rana’nın sesi alçalıp genişledi. Artık benim evimde misafir değildi; kendi eski şehrinin kapısını bana içeriden açıyordu.",
+        "Masa örtüsüne parmağıyla üç sokak, bir kuyu, bir de limon ağacı çizdi. Benim odam yavaşça onun ayrıldığı şehre dönüştü.",
+      ],
+      aftermath: [
+        "Çaydanlığın altı çoktan kapanmış, bardaklar buz gibi olmuştu. İkimiz de tazelemek için yerimizden kalkmaya kıyamadık.",
+        "Yağmur dışarıda dinmişti ama içeride hâlâ onun anlattığı yaz akşamının sıcaklığı dolaşıyordu. Saat on biri geçtiğini kapı ziliyle fark ettik.",
+        "Rana sustuğunda mutfağa yeniden döndük. Aynı masa örtüsüne bakıyorduk ama artık ikimiz de az önceki yerimizde değildik.",
+      ],
+      ending: [
+        "Onu kapıdan uğurlarken kendi evimden değil, onun avlusundan ayrılır gibiydim.",
+        "Bardakları kaldırdım. Masada hâlâ hiç gitmediğim bir şehrin haritası duruyordu.",
+        "Konuk diye çağırdığım ses, o akşam bütün evin anlatıcısı oldu.",
+      ],
+    },
+    sayings: {
+      opening: [
+        "Yeni komşumu bir bardak çaya çağırdım.",
+        "Masada önce benim sokağım konuşuldu.",
+        "Rana çocukluğunun avlusunu anlatmaya başladı.",
+      ],
+      ending: [
+        "Çay soğurken oda onun eski şehrine dönüştü.",
+        "Söz ona geçince kendi evimde ben konuk oldum.",
+        "Hiç görmediğim bir liman mutfak masasında kaldı.",
+      ],
+    },
+    dialogues: [
+      "— Çayınız soğudu, tazeleyeyim mi?\n— Kalsın. Limon ağacının altından yeni çıkabildim.",
+      "— O ev hâlâ duruyor mu?\n— Kapısı bende duruyor. Her anlattığımda yeniden açılıyor.",
+      "— Yine gelin, bu kez daha uzun oturursunuz.\n— Daha sokağın sonundaki iskeleyi anlatmadım.",
+    ],
+    verses: {
+      opening: [
+        "bir bardak çay koydum\nmasaya başka bir şehir oturdu",
+        "konuğum söze başladı\nbenim pencerem uzaklaştı",
+        "masa örtüsünde bir avlu\nparmağının ucunda eski bir rıhtım",
+      ],
+      ending: [
+        "çay soğudu\nlimon ağacının gölgesi kaldı",
+        "kapıyı açtım\nonun şehrinden kendi sokağıma çıktım",
+        "bir ses geldi\nmutfağın duvarlarını genişletti",
+      ],
+    },
+  },
+  {
+    id: "ruzgara-gunaydin",
+    title: "Rüzgârın önü",
+    theme: "zaman",
+    voice: "o",
+    reading: "gulten-akin",
+    beats: {
+      opening: [
+        "Aylardır herkes Selma’ya aynı buyruğu veriyordu: geri dön, düzenini bozma, biraz daha sabret. O sabah aynanın karşısında eline makası aldı.",
+        "Selma’nın telefonunda hâlâ okunmamış beş mesaj duruyordu; hepsi dönmesini söylüyordu. Selma telefonu yüzüstü çevirip saçındaki tokayı çıkardı.",
+        "Günlerdir evin içinde herkesin sesi üst üste binmişti: bekle, vazgeçme, eski yerine dön. Selma banyo ışığını yakıp uzun örgüsünü omzundan öne aldı.",
+      ],
+      detail: [
+        "Yıllardır uzattığı kalın örgü omzunda ağır bir halat gibi duruyordu. Aynanın kenarında annesinin eskiden bıraktığı küçük metal tarak vardı.",
+        "Lavabonun mermeri sabah serinliğiyle buz gibiydi. Dışarıdaki rüzgâr mutfak camının gevşek mandalını usulca tıklatıyordu.",
+        "Makasın sapı soğuktu; yıllar önce elbise dikmek için alınmış, sonra çekmecenin dibinde unutulmuştu.",
+      ],
+      tension: [
+        "Bir an yine bütün o sesler kulağında sıralandı: dön, alış, sesini çıkarma. Makasın ucu örgünün hizasında bekledi.",
+        "Aynadaki yüzü hâlâ başkalarının beklediği sabırla bakıyordu. Eline ağırlık çöken şey saçları değil, o bitmeyen buyruklar gibiydi.",
+        "Telefon yeniden titredi ama Selma bakmadı. Bütün bir ömrün aynı emir kipinde kalmasına daha fazla katlanamayacağını anladı.",
+      ],
+      turn: [
+        "Makası iki kez kapatıp açtı. Kalın siyah örgü lavaboya düştüğü anda, günlerdir kafasının içinde dönen bütün buyruklar birden sustu.",
+        "Tek bir keskin sesle ağır örgü elinden kayıp gitti. Aynada ilk kez kendi boynunu ve omuzlarının çizgisini gördü.",
+        "Saçını ensesinden kesti. Aynanın önünde kalan sessizlik, yıllardır duyduğu ilk temiz sesti.",
+      ],
+      aftermath: [
+        "Kesilen tutamı gazete kâğıdına sarıp kaldırdı. Kapıyı açtığında merdiven boşluğundaki serin hava doğrudan ensesine vurdu.",
+        "Ceketini omuzlarına alırken telefonun sesi artık uzak bir odadan geliyormuş gibiydi. Sokak kapısını arkadan iki kez değil, bir kez çekti.",
+        "Kaldırıma adım attığında rüzgâr yeni kısalmış saçlarının arasından geçti. Başı yıllardır ilk kez bu kadar hafifti.",
+      ],
+      ending: [
+        "Rüzgâra doğru yüzünü kaldırdı. Fırının önündeki sabaha gülümseyip “Günaydın,” dedi.",
+        "Bütün buyruklar içeride kaldı. Selma rüzgâra ve yeni yüzüne “Günaydın,” dedi.",
+        "Dön diyen seslerin yerinde artık yalnız sabah rüzgârı vardı: günaydın.",
+      ],
+    },
+    sayings: {
+      opening: [
+        "Herkes Selma’ya geri dönmesini söyledi.",
+        "Selma aynanın önünde uzun örgüsünü kesti.",
+        "Günlerce süren buyruklar tek bir makas sesiyle sustu.",
+      ],
+      ending: [
+        "Ensesinden geçen rüzgâra günaydın dedi.",
+        "Kalan sessizlikte kendi sesini yeniden duydu.",
+        "Kapıdan çıktığında yüzünde yeni bir sabah vardı.",
+      ],
+    },
+    dialogues: [
+      "— Saçını mı kestin?\n— Sesleri kestim. Gerisi rüzgâr.",
+      "— Yine de geri dönmeyecek misin?\n— Günaydın. Bugün önüme bakıyorum.",
+      "— Üşümüyor musun?\n— Hayır. İlk kez nefes alıyorum.",
+    ],
+    verses: {
+      opening: [
+        "dön dediler, bekle dediler\nselma makası eline aldı",
+        "uzun örgü lavaboya düştü\nevin içindeki buyruklar sustu",
+        "aynada yeni bir boyun çizgisi\nkapının ardında sabah yeli",
+      ],
+      ending: [
+        "rüzgâr ensesine değdi\nselma sokağa günaydın dedi",
+        "bütün emirler geride kaldı\nsabah yeniden başladı",
+        "hafifleyen bir başla\nrüzgâra günaydın",
+      ],
+    },
+  },
+  {
+    id: "vesikalik-sirasi",
+    title: "Yılların mührü",
+    theme: "dayanisma",
+    voice: "biz",
+    reading: "adalet-agaoglu",
+    beats: {
+      opening: [
+        "Eski kooperatif binası boşaltılırken arşiv dolabındaki üye dosyalarını masaya birlikte yaydık. Aramızdan kimse kendi dosyasını tek başına açmak istemedi.",
+        "Sendika şubesi yeni sokağa taşınırken kırk yıllık sicil defterlerini akşamüstü hep birlikte koliledik. İlk sandıktan gençlik vesikalıklarımız çıktı.",
+        "Mahalle derneğinin son toplantısında eski karar defterlerini ortaya koyduk. Sayfaları çevirdikçe yalnızca kendi adlarımızı değil, bütün yılları gördük.",
+      ],
+      detail: [
+        "Dosyaların ilk sayfaları ince saman kâğıdına daktiloyla yazılmış, mühürleri mor ıstampayla basılmıştı. Sonrakilerde kâğıt kalınlaşmış, yazı biçimi değişmişti.",
+        "Aynı adres satırında cadde adı üç kez çizilip yenisi yazılmıştı. Aidat makbuzlarının üstündeki sıfırlar yıllar geçtikçe önce çoğalmış, sonra birden silinmişti.",
+        "Her klasörün kapağında başka bir el yazısı vardı. Kimi özenle cetvelle altını çizmiş, kimi aceleyle toplantı bitiminde kurşun kalemle not düşmüştü.",
+      ],
+      tension: [
+        "Aramızdan biri kendi 1978 tarihli fotoğrafını bulunca masada kısa bir sessizlik oldu. O yıl kapanan atölyenin adını kimse yüksek sesle söylemedi.",
+        "Defterin ortasındaki iki sayfa koparılmış, yerine yıllar sonra başka bir kalemle yeniden tarih atılmıştı. O boşlukta hangi kışın geçtiğini hepimiz hatırlıyorduk.",
+        "Kâğıtları ayıklarken hangisinin saklanıp hangisinin atılacağına karar veremedik. Her makbuzun arkasında bir başka arkadaşımızın imzası çıkıyordu.",
+      ],
+      turn: [
+        "Vesikalıkları tarih sırasına dizdik. Kendi yüzlerimiz yaşlanırken, arkadaki sokakların, kanunların ve umutların nasıl değiştiğini tek bir çizgide okuduk.",
+        "Dosyaları kişilere göre değil, yıllara göre yan yana koyduk. Bir insanın ömrü ötekinin yanına gelince bütün bir dönemin takvimi ortaya çıktı.",
+        "Genç üyelerden biri defterdeki eski bir grev tutanağını yüksek sesle okumaya başladı. Bizim sustuğumuz yerleri o, ilk kez duyduğu bir tarih gibi tamamladı.",
+      ],
+      aftermath: [
+        "Hiçbir kâğıdı atmadık. Eski lastikleri çıkarıp dosyaları temiz klasörlere birlikte yerleştirdik; her kapağa yalnız yıl değil, o yıl kimin nöbette olduğunu da yazdık.",
+        "Çaylar yeniden dağıtılırken masanın etrafında üç kuşağın eli aynı klasörün kenarındaydı. Geçmiş artık tek bir kişinin sırtında taşınmıyordu.",
+        "Sandığı kapatmadan önce hep birlikte son sayfaya o günün tarihini ve adlarımızı ekledik. Kâğıt hâlâ aynı masada devam ediyordu.",
+      ],
+      ending: [
+        "Birkaç kişinin dosyasına baktık, bütün ülkenin elli yılını birlikte okuduk.",
+        "Klasörleri yeni odaya taşırken anladık: değişen yıllardan arta kalan, yan yana duran imzalarımızdı.",
+        "Aynı defterde hem gençliğimiz hem ülkenin bütün dönemeçleri yan yana kaldı.",
+      ],
+    },
+    sayings: {
+      opening: [
+        "Eski üye dosyalarını masada birlikte açtık.",
+        "Kırk yıllık defterde kendi yüzlerimizi yan yana dizdik.",
+        "Aynı adres satırında cadde adı üç kez değişmişti.",
+      ],
+      ending: [
+        "Birkaç insanın ömründen bütün bir dönemi okuduk.",
+        "Yıllar değişti, yan yana attığımız imzalar kaldı.",
+        "Tarih sandığımız şey bizim ortak defterimizmiş.",
+      ],
+    },
+    dialogues: [
+      "— Bu sokak adı ne zaman değişti?\n— Biz ikinci kez taşındığımız kış.",
+      "— Eski makbuzları da saklayalım mı?\n— Saklayalım. Yoksa yılların nereden geçtiği unutulur.",
+      "— Kendi fotoğrafını tanıdın mı?\n— Kendimden önce arkadaki duvarı tanıdım.",
+    ],
+    verses: {
+      opening: [
+        "vesikalıkları yan yana dizdik\ncadde adı üç kez değişti",
+        "mor mühürden siyah mürekkebe\naynı masada elli yıl",
+        "eski defteri birlikte açtık\nher sayfada başka bir kış",
+      ],
+      ending: [
+        "birkaç kişinin ömründen\nbütün ülkenin takvimi çıktı",
+        "son sayfaya bugünü yazdık\nimzalarımız hâlâ yan yana",
+        "kâğıtlar sarardı\nbirlikte tuttuğumuz kayıt kaldı",
+      ],
+    },
+  },
 ];

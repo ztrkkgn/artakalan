@@ -26,6 +26,7 @@ export const quotes = [
     text: "Geldi geçti ‘ömrüm benüm şol yıl esüp geçmiş gibi",
     reference: "Şiir 388, ilk mısra · Mustafa Tatcı neşri, s. 317",
     url: "https://sehitkadersivriortaokulu.meb.k12.tr/meb_iys_dosyalar/34/22/736214/dosyalar/2019_09/18161858_08120136_affe8308a01715a867024dc7ff568de2.pdf?CHK=cc6c7a1733b159eba77ca0f0c56f47f5#page=317",
+    reading: "yunus-emre",
   },
   {
     id: "fatma",
@@ -35,6 +36,7 @@ export const quotes = [
     text: "Hikâyemize bir düğün evinden başlayacağız. Düğün evlerinin hali bilinir. Aslında herkes tam anlamıyla da bilmez.",
     reference: "Romanın açılışı · Gazete Kadıköy, Klas Yayınları baskısından",
     url: "https://gazetekadikoy.com.tr/edebiyat-hayatindan-hatirlamalar/fatma-aliye-muhaderat",
+    reading: "fatma-aliye",
   },
   {
     id: "fuzuli-divan",
@@ -53,6 +55,7 @@ export const quotes = [
     text: "Çarparsa çarpsın… Ne var? Kapımı kapar, evceğizimde otururum, bir yere çıkmam.",
     reference: "Pencere konuşması · MEB etkinlik metni",
     url: "https://ogmmateryal.eba.gov.tr/panel/upload/etkilesimli/kitap/beceri_temelli/10/turkdiliveedebiyati/files/basic-html/page439.html",
+    reading: "huseyin-rahmi",
   },
   {
     id: "nesati",
@@ -71,6 +74,7 @@ export const quotes = [
     text: "Gözlerinin önünde o mai gece ile bu siyah gece tekabül etti: Mai ve Siyah.",
     reference: "Romanın son sahnesi · MEB seçkisi, s. 72",
     url: "https://ogmmateryal.eba.gov.tr/panel/upload/etkilesimli/kitap/elazig-telafi/tde/files/basic-html/page74.html",
+    reading: "halit-ziya",
   },
   {
     id: "recaizade",
@@ -89,6 +93,7 @@ export const quotes = [
     text: "Hudâ yaratdı m'ola bî-sitâre bencileyin\nFelek getürdi m'ola bahtı kara bencileyin",
     reference: "‘Bencileyin’ redifli gazelin ilk beyti · Lütfi Alıcı’nın aktarımı, s. 10",
     url: "https://dergipark.org.tr/tr/download/article-file/53753#page=10",
+    reading: "mihri-hatun",
   },
   {
     id: "sair-evlenmesi",
@@ -98,6 +103,7 @@ export const quotes = [
     text: "Hikmet Efendi — Hiç öyle şey olur mu?\nMüştak Bey — Niye olmasın? Aşıklar dalgın olur. Buna “şair evlenmesi” derler.",
     reference: "Oyunun açılışı · Dekalog Yayınları, 2020 baskısının tanıtım pasajı",
     url: "https://dekalogyayinlari.com/kitaplar/sair-evlenmesi/",
+    reading: "sinasi",
   },
   {
     id: "orhan-veli-kitabe",
@@ -107,6 +113,7 @@ export const quotes = [
     text: "Duyarlarsa öldüğünü alacaklılar\nHaklarını helâl ederler elbet.\nAlacağına gelince…\nAlacağı yoktu zaten rahmetlinin.",
     reference: "II. bölümün sonu · MEB Türk Dili ve Edebiyatı 12, s. 101",
     url: "https://ogmmateryal.eba.gov.tr/panel/upload/etkilesimli/kitap/turkdiliveedebiyati/12/unite3/files/basic-html/page31.html",
+    reading: "orhan-veli",
   },
   {
     id: "sait-faik-semaver",
@@ -116,6 +123,7 @@ export const quotes = [
     text: "Kızarmış ekmek kokan odada semaver ne güzel kaynardı. Ali semaveri, içinde ne ıstırap, ne grev, ne de patron olan bir fabrikaya benzetirdi.",
     reference: "Ali’nin ikinci sabahı · Yapı Kredi Yayınları tadımlığı",
     url: "https://www.yapikrediyayinlari.com.tr/semaver.aspx",
+    reading: "sait-faik",
   },
   {
     id: "ahmet-hasim-ay",
@@ -134,6 +142,7 @@ export const quotes = [
     text: "Sa‘d b. Ebû Vakkās’ın nasihati üzere ibtidâ bizim İstanbul’cağızı tahrir eyle",
     reference: "I. cilt, Abdullah Dede’nin öğüdü · TDV İslâm Ansiklopedisi’nin aktarımı",
     url: "https://islamansiklopedisi.org.tr/evliya-celebi",
+    reading: "evliya-celebi",
   },
   {
     id: "guzide-sabri-evrak",
@@ -143,5 +152,6 @@ export const quotes = [
     text: "Vicdanımın sesi, bana aşkımı toprağa gömdürüyor. Başka bir şey yapamazdım.",
     reference: "Fikret’in sözleri · Kırmızı Kedi, 2022, s. 19 · Bilginç Eyan’ın aktarımı, s. 709",
     url: "https://dergipark.org.tr/tr/download/article-file/3962415#page=7",
+    reading: "guzide-sabri",
   },
 ];
