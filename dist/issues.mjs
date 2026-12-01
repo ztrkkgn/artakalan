@@ -1,3 +1,5 @@
+import { calendarDay, firstGeneratedDay, generateDailyIssue } from "./generator.mjs";
+
 // Tarihler İstanbul saatine göre yayın günüdür. Her gün için bir kayıt kullanılır.
 export const issues = [
   {
@@ -196,6 +198,26 @@ export function istanbulDate(now = new Date()) {
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
-export function publishedOn(date) {
-  return issues.filter(issue => issue.date <= date).reverse();
+const issuesByDay = new Map(issues.map(issue => [calendarDay(issue.date), issue]));
+const editorialArchive = issues.filter(issue => calendarDay(issue.date) < firstGeneratedDay).reverse();
+
+export function issueOn(date) {
+  const day = calendarDay(date);
+  return issuesByDay.get(day) ?? generateDailyIssue(day);
+}
+
+export function publishedOn(date, limit = Infinity) {
+  const day = calendarDay(date);
+  if (!Number.isFinite(day)) return [];
+
+  const published = [];
+  for (let current = day; current >= firstGeneratedDay && published.length < limit; current--) {
+    published.push(issuesByDay.get(current) ?? generateDailyIssue(current));
+  }
+
+  for (const issue of editorialArchive) {
+    if (published.length >= limit) break;
+    if (issue.date <= date) published.push(issue);
+  }
+  return published;
 }

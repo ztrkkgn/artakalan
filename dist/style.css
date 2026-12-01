@@ -125,6 +125,7 @@ button { font: inherit; }
   text-transform: uppercase;
 }
 .issue-heading time { color: var(--cover-accent); }
+.issue-generated { color: var(--cover-accent); }
 .issue-title {
   margin-bottom: .7em;
   font: 400 clamp(1.9rem, 4vw, 3.25rem)/1.05 var(--serif);
@@ -163,6 +164,50 @@ button.text-link { margin-left: auto; border: 0; padding: 0; background: transpa
 .copy-status { color: var(--cover-accent); font-size: .875rem; text-align: right; }
 .copy-status:not(:empty) { margin-top: .45rem; }
 
+.generate-panel {
+  margin-top: clamp(1.75rem, 4vw, 3.25rem);
+  padding: clamp(1rem, 3vw, 1.75rem) clamp(1.15rem, 4vw, 2.5rem);
+  border: 1px solid var(--rule);
+}
+.generate-panel header, .generated-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .65rem 1.25rem;
+}
+.generate-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.25rem; }
+.generate-panel h2 {
+  font: 400 clamp(1.6rem, 3.5vw, 2.35rem)/1.1 var(--serif);
+  letter-spacing: -.025em;
+}
+.generate-button {
+  min-height: 2.75rem;
+  padding: .55rem .95rem;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--paper);
+  cursor: pointer;
+}
+.generate-button:hover { background: var(--ink); border-color: var(--ink); }
+.generated-text:not(:empty) {
+  max-width: 42ch;
+  margin-top: 1.1rem;
+  font: 400 clamp(1.4rem, 3vw, 2rem)/1.27 var(--serif);
+  text-wrap: pretty;
+}
+.generated-text h3 {
+  margin: 0 0 .4rem;
+  color: var(--muted);
+  font: 650 .875rem/1.4 var(--sans);
+}
+.generated-text p { white-space: pre-line; }
+.generated-text p + p { margin-top: .6em; }
+.generated-text em { color: var(--accent); }
+.generated-controls { margin-top: 1rem; }
+#generated-copy-status { color: var(--muted); font-size: .875rem; text-align: right; }
+#generated-copy-status:not(:empty) { margin-top: .4rem; }
+
 .quote-feature {
   display: grid;
   grid-template-columns: minmax(12rem, .64fr) minmax(0, 1.36fr);
@@ -180,7 +225,7 @@ button.text-link { margin-left: auto; border: 0; padding: 0; background: transpa
 .quote-feature h2 span { color: var(--accent); }
 .quote-feature .quote-body { font-size: clamp(1.9rem, 4vw, 3.8rem); color: var(--accent); }
 
-.archive, .notebook { max-width: 52rem; margin-inline: auto; }
+.archive, .notebook, .writing { max-width: 52rem; margin-inline: auto; }
 .page-title {
   margin-bottom: clamp(1.7rem, 5vw, 3rem);
   font: 400 clamp(3.4rem, 8vw, 6.25rem)/.9 var(--serif);
@@ -201,6 +246,7 @@ button.text-link { margin-left: auto; border: 0; padding: 0; background: transpa
 .archive-summary strong { display: block; margin-bottom: .25rem; }
 .archive-row p { font: 400 clamp(1.35rem, 3vw, 1.9rem)/1.2 var(--serif); letter-spacing: -.02em; }
 .archive-row:hover p { text-decoration: underline; text-decoration-color: var(--rule); }
+button.archive-more { margin: 1.5rem 0 0; min-height: 2.75rem; }
 
 .quote-list {
   display: grid;
@@ -254,7 +300,7 @@ button.text-link { margin-left: auto; border: 0; padding: 0; background: transpa
   gap: .75rem 1.5rem;
   margin-bottom: 1.5rem;
 }
-.reading-filters label {
+.reading-filters label, .writing-options label {
   display: grid;
   flex: 1 1 11rem;
   max-width: 15rem;
@@ -263,7 +309,7 @@ button.text-link { margin-left: auto; border: 0; padding: 0; background: transpa
   color: var(--muted);
   font-size: .875rem;
 }
-.reading-filters select {
+.reading-filters select, .writing-options select {
   width: 100%;
   padding: .45rem;
   border: 1px solid var(--rule);
@@ -272,6 +318,41 @@ button.text-link { margin-left: auto; border: 0; padding: 0; background: transpa
   color: var(--ink);
   font: inherit;
 }
+.writing-form { padding-block: 1.2rem 1.35rem; border-block: 1px solid var(--rule); }
+.writing-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .75rem 1rem;
+  margin-bottom: 1.1rem;
+}
+.writing-options label { max-width: none; }
+.writing-options select { min-height: 2.75rem; }
+.writing-output {
+  margin-top: clamp(1.5rem, 4vw, 3rem);
+  max-width: 42ch;
+  font: 400 clamp(1.4rem, 3vw, 2.15rem)/1.36 var(--serif);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+.writing-output h2 {
+  margin-bottom: .75em;
+  font: 600 .9rem/1.4 var(--sans);
+}
+.writing-output p { white-space: pre-line; }
+.writing-output p + p { margin-top: .7em; }
+.writing-output em { color: var(--accent); }
+.writing-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .55rem 1.35rem;
+  margin-top: 1.35rem;
+  padding-top: .65rem;
+  border-top: 1px solid var(--rule);
+}
+.writing-controls button.text-link { margin-left: 0; min-height: 2.75rem; }
+.writing-controls #copy-writing { margin-left: auto; }
+.writing-status { color: var(--muted); font-size: .875rem; text-align: right; }
 .notes summary, .reference-shelf summary { padding-block: .95rem; cursor: pointer; }
 .notes summary::marker, .reference-shelf summary::marker { color: var(--accent); }
 .notes summary:hover, .reference-shelf summary:hover { color: var(--accent); }
@@ -328,14 +409,21 @@ button.text-link { margin-left: auto; border: 0; padding: 0; background: transpa
   .quote-feature-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem .75rem; }
   .quote-feature h2 { margin: 0; }
   .quote-list { grid-template-columns: 1fr; }
+  .writing-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .view { padding-bottom: 3rem; }
   .archive-row { grid-template-columns: 1fr; gap: .3rem; }
 }
 @media (max-width: 25rem) {
   .masthead nav { width: 100%; justify-content: space-between; gap: .3rem .5rem; }
+  .writing-options { grid-template-columns: 1fr; }
 }
 .issue-body--long {
   font-size: clamp(1.14rem, 2.25vw, 1.5rem);
   line-height: 1.48;
   letter-spacing: normal;
+}
+.issue-body--generated {
+  font-size: clamp(1.7rem, 3.4vw, 3.05rem);
+  line-height: 1.19;
+  letter-spacing: -.027em;
 }
