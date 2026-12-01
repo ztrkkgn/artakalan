@@ -37,6 +37,7 @@ export function buildAtomFeed({ items = [], siteUrl = defaultSiteUrl, maxEntries
   }).join("\n");
 
   return `<?xml version="1.0" encoding="utf-8"?>
+<?xml-stylesheet type="text/css" href="feed.css"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="tr">
   <id>${escapeXml(base)}</id>
   <title>Artakalan — Bir edebiyat günlüğü</title>

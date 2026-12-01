@@ -1,0 +1,180 @@
+@namespace "http://www.w3.org/2005/Atom";
+
+:root {
+  color-scheme: light;
+  --paper: #f8f3ea;
+  --ink: #22201d;
+  --muted: #5d5650;
+  --accent: #9b3027;
+  --rule: #d9c9bb;
+  --surface: #efe7da;
+  --serif: "Iowan Old Style", Baskerville, "Palatino Linotype", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--paper);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #191518;
+    --ink: #f0e6d8;
+    --muted: #b7aba2;
+    --accent: #e5836d;
+    --rule: #3a3036;
+    --surface: #241d22;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+feed {
+  display: block;
+  min-height: 100vh;
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.6 var(--sans);
+}
+
+feed > id,
+feed > author,
+entry > id,
+entry > summary {
+  display: none;
+}
+
+feed > title {
+  display: block;
+  font: 700 clamp(2rem, 4.5vw, 3.2rem)/1 var(--serif);
+  letter-spacing: -.05em;
+  margin-bottom: .5rem;
+}
+
+feed > title::after {
+  content: ".";
+  color: var(--accent);
+}
+
+feed > subtitle {
+  display: block;
+  color: var(--muted);
+  font: 400 clamp(1.1rem, 2.4vw, 1.45rem)/1.35 var(--serif);
+  margin-bottom: 1.25rem;
+}
+
+feed > link[rel="self"] {
+  display: block;
+  padding: .9rem 1.1rem;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .875rem;
+  margin-bottom: .75rem;
+  word-break: break-all;
+}
+
+feed > link[rel="self"]::before {
+  content: "Atom 1.0 Akışı — RSS okuyucunuza ekleyin: ";
+  color: var(--ink);
+  font-weight: 600;
+}
+
+feed > link[rel="self"]::after {
+  content: attr(href);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: var(--accent);
+}
+
+feed > link[rel="alternate"] {
+  display: block;
+  color: var(--muted);
+  font-size: .875rem;
+  margin-bottom: .35rem;
+}
+
+feed > link[rel="alternate"]::before {
+  content: "Günlük adresi: ";
+}
+
+feed > link[rel="alternate"]::after {
+  content: attr(href);
+  color: var(--ink);
+}
+
+feed > updated {
+  display: block;
+  color: var(--muted);
+  font-size: .8125rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 1.5rem;
+}
+
+feed > updated::before {
+  content: "Son güncelleme: ";
+}
+
+entry {
+  display: block;
+  padding: 1.4rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+entry > updated {
+  display: inline-block;
+  color: var(--accent);
+  font-size: .8125rem;
+  font-weight: 600;
+  margin-right: .65rem;
+}
+
+entry > category {
+  display: inline-block;
+  padding: .05rem .45rem;
+  border-radius: .15rem;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 500;
+}
+
+entry > category::before {
+  content: attr(term);
+}
+
+entry > title {
+  display: block;
+  margin: .45rem 0 .5rem;
+  font: 500 clamp(1.2rem, 2.5vw, 1.5rem)/1.25 var(--serif);
+  color: var(--ink);
+}
+
+entry > content {
+  display: block;
+  margin-top: .55rem;
+  max-width: 60ch;
+  white-space: pre-line;
+  font: 400 1.1rem/1.55 var(--serif);
+  color: var(--ink);
+}
+
+entry > link {
+  display: block;
+  margin-top: .65rem;
+  color: var(--muted);
+  font-size: .8125rem;
+  word-break: break-all;
+}
+
+entry > link::before {
+  content: "Kalıcı bağlantı: ";
+}
+
+entry > link::after {
+  content: attr(href);
+  color: var(--accent);
+}

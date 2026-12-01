@@ -134,6 +134,7 @@ test("buildAtomFeed geçerli ve kaçışlanmış Atom 1.0 XML üretir", () => {
   const items = publishedOn("2026-12-01", 30);
   const xml = buildAtomFeed({ items, siteUrl: "https://ztrkkgn.github.io/artakalan/" });
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="utf-8"?>'));
+  assert.ok(xml.includes('<?xml-stylesheet type="text/css" href="feed.css"?>'));
   assert.ok(xml.includes('<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="tr">'));
   assert.ok(xml.includes("<id>tag:artakalan,2026-12-01:metin</id>"));
   assert.ok(!xml.includes("2026-12-02"), "gelecek tarihler akışa girmemeli");

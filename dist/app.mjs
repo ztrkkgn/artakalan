@@ -47,7 +47,9 @@ const periodFilter = byId("reading-period");
 const genreFilter = byId("reading-genre");
 const withIssueFilter = byId("reading-with-issue");
 const readingCount = byId("reading-count");
+const readingToggleAll = byId("reading-toggle-all");
 const readingReset = byId("reading-reset");
+const selectedQuoteStatus = byId("selected-quote-status");
 const panels = Array.from(document.querySelectorAll(".view"));
 const navLinks = Array.from(document.querySelectorAll("[data-view]"));
 const notesById = new Map(readings.map(reading => [reading.id, reading]));
@@ -219,7 +221,7 @@ function quoteFigure(quote, featured = false) {
   const caption = element("figcaption", "", credit);
   const label = featured ? "Alıntının künyesi" : externalLinkLabel(quote.reference, quote.url);
   const source = element("a", "text-link", label);
-  source.href = featured ? `#alinti-${quote.id}` : quote.url;
+  source.href = featured ? `./#alinti-${quote.id}` : quote.url;
   if (!featured) source.rel = "noopener noreferrer";
   caption.append(source);
   figure.append(passage, caption);
@@ -237,7 +239,7 @@ function quoteEntry(quote) {
   const actions = element("div", "quote-card-actions");
   if (quote.reading && notesById.has(quote.reading)) {
     const readingLink = element("a", "text-link", "Okuma izi");
-    readingLink.href = `#okuma-${quote.reading}`;
+    readingLink.href = `./#okuma-${quote.reading}`;
     actions.append(readingLink);
   }
   const copyButton = element("button", "text-link", "Alıntıyı kopyala");
@@ -284,8 +286,22 @@ function readingEntry(reading) {
   content.append(links);
   entry.append(content);
 
+  entry.addEventListener("toggle", syncReadingToggleAll);
   noteEntries.set(entry.id, { reading, entry, statusBadge, links, source, sampleHost, autoOpened: false });
   return entry;
+}
+
+function visibleReadingEntries() {
+  return Array.from(noteEntries.values(), state => state.entry).filter(entry => !entry.hidden);
+}
+
+function syncReadingToggleAll() {
+  const visible = visibleReadingEntries();
+  readingToggleAll.hidden = visible.length === 0;
+  if (readingToggleAll.hidden) return;
+  const allOpen = visible.every(entry => entry.open);
+  readingToggleAll.textContent = allOpen ? "Tümünü kapat" : "Tümünü aç";
+  readingToggleAll.setAttribute("aria-expanded", String(allOpen));
 }
 
 function addFilterOptions(select, values) {
@@ -501,6 +517,7 @@ function filterReadings() {
     ? `${count} / ${readings.length} okuma notu`
     : `${readings.length} okuma notu`;
   byId("reading-empty").hidden = count > 0;
+  syncReadingToggleAll();
 }
 
 function showView(moveFocus = false) {
@@ -566,6 +583,7 @@ function renderFeaturedQuote(resetToToday = false) {
   if (resetToToday) {
     featuredQuoteIndex = ((calendarDay(activeDay) % quotes.length) + quotes.length) % quotes.length;
   }
+  resetCopy(selectedQuoteStatus);
   byId("next-quote").hidden = quotes.length < 2;
   byId("selected-quote-content").replaceChildren(quoteFigure(quotes[featuredQuoteIndex], true));
 }
@@ -614,7 +632,7 @@ function renderIssue() {
     date.dateTime = activeIssue.date;
     date.textContent = formatIssueDate(activeIssue.date);
     body.replaceChildren(...issueParagraphs(activeIssue));
-    if (reading) source.href = `#okuma-${reading.id}`;
+    if (reading) source.href = `./#okuma-${reading.id}`;
 
     const { prev, next } = adjacentIssueDates(
       activeIssue.date,
@@ -626,6 +644,7 @@ function renderIssue() {
     if (prev) {
       prevLink.href = issueUrl(prev);
       prevLink.textContent = `← Önceki (${formatIssueDate(prev)})`;
+      prevLink.title = "Önceki metin (Klavye: ←)";
     }
     nextLink.hidden = !next;
     if (next) {
@@ -633,6 +652,7 @@ function renderIssue() {
       nextLink.textContent = next === today
         ? "Bugünün metni →"
         : `Sonraki (${formatIssueDate(next)}) →`;
+      nextLink.title = "Sonraki metin (Klavye: →)";
     }
     pager.hidden = !prev && !next;
   } else {
@@ -686,7 +706,7 @@ function generateText() {
   const reading = notesById.get(generatedIssue.reading);
   const source = byId("generated-source");
   source.hidden = !reading;
-  if (reading) source.href = `#okuma-${reading.id}`;
+  if (reading) source.href = `./#okuma-${reading.id}`;
   generate.textContent = "Yeni söz üret";
   resetCopy(generatedStatus);
   byId("generated-controls").hidden = false;
@@ -777,11 +797,27 @@ function setupWritingBot() {
     controls.hidden = false;
     const reading = notesById.get(draft.reading);
     readingLink.hidden = !reading;
-    if (reading) readingLink.href = `#okuma-${reading.id}`;
+    if (reading) readingLink.href = `./#okuma-${reading.id}`;
     updateRewriteButton();
     renderHistory();
     resetCopy(feedback);
     if (moveFocus) title.focus();
+  }
+
+  function downloadDraft() {
+    if (!draft) return;
+    const text = formatIssueShareText(draft);
+    const slug = (draft.scene || "artakalan-taslak").replace(/[^a-z0-9-]+/gi, "-");
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `artakalan-${slug}.txt`;
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    feedback.textContent = "Metin dosyası indirildi.";
   }
 
   kind.value = "oyku";
@@ -790,6 +826,17 @@ function setupWritingBot() {
   length.addEventListener("change", () => { preferredLength = length.value; });
   form.addEventListener("submit", event => {
     event.preventDefault();
+    draft = write({ theme: theme.value, voice: voice.value, form: kind.value, length: length.value });
+    draftHistory = [draft, ...draftHistory].slice(0, maxDraftHistory);
+    displayDraft(true);
+  });
+  byId("writing-random").addEventListener("click", () => {
+    const pick = list => list[Math.floor(Math.random() * list.length)].id;
+    theme.value = pick(writingThemes);
+    voice.value = pick(writingVoices);
+    kind.value = pick(writingForms);
+    preferredLength = pick(writingLengths);
+    updateLength();
     draft = write({ theme: theme.value, voice: voice.value, form: kind.value, length: length.value });
     draftHistory = [draft, ...draftHistory].slice(0, maxDraftHistory);
     displayDraft(true);
@@ -805,6 +852,7 @@ function setupWritingBot() {
       ? `Final yenilendi (${index}/${total}).`
       : "Final yenilendi.";
   });
+  byId("download-writing").addEventListener("click", downloadDraft);
   byId("copy-writing").addEventListener("click", () => copyIssue(draft, feedback, output));
   clearHistory.addEventListener("click", () => {
     draftHistory = draft ? [draft] : [];
@@ -861,6 +909,12 @@ readingReset.addEventListener("click", () => {
   withIssueFilter.checked = false;
   filterReadings();
 });
+readingToggleAll.addEventListener("click", () => {
+  const visible = visibleReadingEntries();
+  const shouldOpen = !visible.every(entry => entry.open);
+  for (const entry of visible) entry.open = shouldOpen;
+  syncReadingToggleAll();
+});
 
 quoteList.append(...quotes.map(quoteEntry));
 addFilterOptions(quoteGenre, quotes.map(quote => quote.genre).filter(Boolean)
@@ -898,6 +952,25 @@ byId("next-quote").addEventListener("click", () => {
   featuredQuoteIndex = (featuredQuoteIndex + 1) % quotes.length;
   renderFeaturedQuote(false);
 });
+byId("copy-selected-quote").addEventListener("click", () => {
+  const current = quotes[featuredQuoteIndex];
+  if (!current) return;
+  copyPlainText(
+    formatQuoteShareText(current),
+    selectedQuoteStatus,
+    byId("selected-quote-content"),
+    "Alıntı panoya kopyalandı.",
+  );
+});
+for (const [input, handler] of [[archiveSearch, renderArchive], [quoteSearch, filterQuotes], [readingSearch, filterReadings]]) {
+  input.addEventListener("keydown", event => {
+    if (event.key === "Escape" && input.value) {
+      event.preventDefault();
+      input.value = "";
+      handler();
+    }
+  });
+}
 archiveMore.addEventListener("click", () => appendArchivePage(true));
 
 document.addEventListener("click", event => {

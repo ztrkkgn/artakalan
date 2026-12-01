@@ -6,12 +6,20 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f8f3ea" id="theme-color">
   <meta name="description" content="Türk edebiyatından beslenen bir günlük. Her gün özgün bir kısa metin ve edebiyat alıntıları.">
+  <link rel="canonical" href="https://ztrkkgn.github.io/artakalan/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="tr_TR">
+  <meta property="og:url" content="https://ztrkkgn.github.io/artakalan/">
   <meta property="og:title" content="Artakalan — Bir edebiyat günlüğü">
   <meta property="og:description" content="Türk edebiyatından beslenen bir günlük. Her gün özgün bir kısa metin ve edebiyat alıntıları.">
-  <meta property="og:image" content="assets/kapak.jpg">
+  <meta property="og:image" content="https://ztrkkgn.github.io/artakalan/assets/kapak.jpg">
+  <meta property="og:image:width" content="837">
+  <meta property="og:image:height" content="870">
+  <meta property="og:image:alt" content="Artakalan kapak görseli">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Artakalan — Bir edebiyat günlüğü">
+  <meta name="twitter:description" content="Türk edebiyatından beslenen bir günlük. Her gün özgün bir kısa metin ve edebiyat alıntıları.">
+  <meta name="twitter:image" content="https://ztrkkgn.github.io/artakalan/assets/kapak.jpg">
   <title>Artakalan — Bir edebiyat günlüğü</title>
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="icon" type="image/png" href="assets/artakalan.png">
@@ -98,8 +106,10 @@
           <h2 id="selected-title">Alıntı seçkisi<span>.</span></h2>
           <div class="quote-feature-links">
             <button class="text-link" id="next-quote" type="button">Başka alıntı</button>
+            <button class="text-link" id="copy-selected-quote" type="button">Alıntıyı kopyala</button>
             <a class="text-link" href="./#alintilar">Tüm alıntılar</a>
           </div>
+          <p class="selected-quote-status" id="selected-quote-status" role="status"></p>
         </div>
         <div id="selected-quote-content" aria-live="polite"></div>
       </section>
@@ -174,6 +184,7 @@
             <span>Yalnızca metni olanlar</span>
           </label>
           <span class="filter-count" id="reading-count" role="status"></span>
+          <button class="text-link" id="reading-toggle-all" type="button">Tümünü aç</button>
           <button class="text-link" id="reading-reset" type="button" hidden>Süzgeci temizle</button>
         </div>
       </div>
@@ -194,7 +205,10 @@
     </section>
 
     <section class="view writing" id="yazi-botu" aria-labelledby="writing-title">
-      <h1 class="page-title" id="writing-title" tabindex="-1">Yazı botu<span>.</span></h1>
+      <header class="writing-header">
+        <h1 class="page-title" id="writing-title" tabindex="-1">Yazı botu<span>.</span></h1>
+        <p>Türk edebiyatından izler taşıyan 28 özgün sahneden seçtiğiniz tema, anlatıcı, biçim ve uzunlukta yeni metinler kurar.</p>
+      </header>
       <form class="writing-form" id="writing-form" hidden>
         <div class="writing-options">
           <label>Tema
@@ -214,13 +228,19 @@
             <select id="writing-length"></select>
           </label>
         </div>
-        <button class="generate-button" type="submit">Metin üret</button>
+        <div class="writing-submit-row">
+          <button class="generate-button" type="submit">Metin üret</button>
+          <button class="secondary-button" id="writing-random" type="button">Rastgele üret</button>
+        </div>
       </form>
       <article class="writing-output" id="writing-output" hidden></article>
       <div class="writing-controls" id="writing-controls" hidden>
         <a class="text-link" id="writing-source" hidden>Okuma izi</a>
         <button class="text-link" id="rewrite-ending" type="button" hidden>Finali değiştir</button>
-        <button class="text-link" id="copy-writing" type="button">Metni kopyala</button>
+        <div class="writing-export-actions">
+          <button class="text-link" id="download-writing" type="button">İndir (.txt)</button>
+          <button class="text-link" id="copy-writing" type="button">Metni kopyala</button>
+        </div>
       </div>
       <p class="writing-status" id="writing-status" role="status"></p>
       <section class="writing-history" id="writing-history" aria-labelledby="writing-history-title" hidden>
