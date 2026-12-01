@@ -1,4 +1,5 @@
-import { istanbulDate, issues, publishedOn } from "./issues.mjs";
+import { calendarDay, createPreviewGenerator, dateFromDay } from "./generator.mjs";
+import { issueOn, istanbulDate, issues, publishedOn } from "./issues.mjs";
 import { readings } from "./readings.mjs";
 import { quotes } from "./quotes.mjs";
 
@@ -6,10 +7,16 @@ const byId = id => document.getElementById(id);
 const formatDate = options => new Intl.DateTimeFormat("tr-TR", { timeZone: "UTC", ...options });
 const dateFormat = formatDate({ day: "numeric", month: "long", year: "numeric" });
 const requestedDate = new URLSearchParams(window.location.search).get("metin");
+const archiveRequest = requestedDate !== null;
 
 const copy = byId("copy-text");
 const status = byId("copy-status");
 const body = byId("issue-body");
+const archiveList = byId("archive-list");
+const archiveMore = byId("archive-more");
+const generate = byId("generate-text");
+const generatedText = byId("generated-text");
+const generatedStatus = byId("generated-copy-status");
 const notes = byId("reading-notes");
 const periodFilter = byId("reading-period");
 const genreFilter = byId("reading-genre");
@@ -19,11 +26,15 @@ const notesById = new Map(readings.map(reading => [reading.id, reading]));
 const issuesByReading = new Map(issues.filter(issue => issue.reading).map(issue => [issue.reading, issue]));
 const noteEntries = new Map();
 const quoteEntries = new Map();
+const copyRequests = new WeakMap();
+const preview = createPreviewGenerator();
+const archivePageSize = 20;
 
 let activeIssue;
 let activeDay;
 let activePanel;
-let copyReset;
+let archiveCursor;
+let generatedIssue;
 
 function element(tag, className, content) {
   const node = document.createElement(tag);
@@ -33,12 +44,17 @@ function element(tag, className, content) {
 }
 
 function issueText(issue) {
-  return issue.ending ? `${issue.text} ${issue.ending}` : issue.text;
+  const separator = issue.endingBreak ? "\n\n" : " ";
+  return issue.ending ? issue.text + separator + issue.ending : issue.text;
 }
 
 function issueParagraphs(issue) {
   const paragraphs = issue.text.split("\n\n").map(text => element("p", "", text));
-  if (issue.ending) paragraphs.at(-1).append(" ", element("em", "", issue.ending));
+  if (issue.ending) {
+    const ending = element("em", "", issue.ending);
+    if (issue.endingBreak) paragraphs.push(element("p", "", ending));
+    else paragraphs.at(-1).append(" ", ending);
+  }
   return paragraphs;
 }
 
@@ -47,6 +63,7 @@ function issueUrl(issue) {
 }
 
 function archiveExcerpt(issue) {
+  if (issue.teaser) return issue.teaser.replace(/\s+/g, " ");
   const [first, second] = issueText(issue).split("\n\n", 2);
   const opening = first.replace(/\s+/g, " ");
   const limit = 185;
@@ -164,7 +181,7 @@ function showView(moveFocus = false) {
   for (const view of panels) view.hidden = view !== panel;
   activePanel = panel;
 
-  const currentPage = panel.id === "metin" && requestedDate ? "arsiv" : panel.id;
+  const currentPage = panel.id === "metin" && archiveRequest ? "arsiv" : panel.id;
   for (const link of navLinks) {
     if (link.dataset.view === currentPage) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -195,13 +212,32 @@ function showView(moveFocus = false) {
   }
 }
 
+function appendArchivePage(moveFocus = false) {
+  const page = publishedOn(dateFromDay(archiveCursor), archivePageSize + 1);
+  const rows = page.slice(0, archivePageSize).map(archiveEntry);
+  archiveList.append(...rows);
+  archiveMore.hidden = page.length <= archivePageSize;
+  if (!archiveMore.hidden) archiveCursor = calendarDay(page[archivePageSize].date);
+  byId("archive-empty").hidden = Boolean(archiveList.childElementCount);
+  if (moveFocus) rows[0]?.firstElementChild.focus();
+}
+
+function renderFeaturedQuote(today) {
+  const selected = byId("selected-quote");
+  selected.hidden = archiveRequest || quotes.length === 0;
+  if (selected.hidden) return;
+  const index = ((calendarDay(today) % quotes.length) + quotes.length) % quotes.length;
+  byId("selected-quote-content").replaceChildren(quoteFigure(quotes[index], true));
+}
+
 function render() {
   const today = istanbulDate();
   if (today === activeDay) return;
   activeDay = today;
 
-  const published = publishedOn(today);
-  activeIssue = requestedDate ? published.find(issue => issue.date === requestedDate) : published[0];
+  activeIssue = archiveRequest
+    ? (requestedDate <= today ? issueOn(requestedDate) : undefined)
+    : publishedOn(today, 1)[0];
 
   const label = byId("feature-label");
   const date = byId("issue-date");
@@ -210,19 +246,24 @@ function render() {
   const back = byId("archive-back");
   const reading = notesById.get(activeIssue?.reading);
 
+  resetCopy(status);
   date.hidden = !activeIssue;
   source.hidden = !reading;
   copy.hidden = !activeIssue;
-  back.hidden = !requestedDate;
-  byId("issue-actions").hidden = !activeIssue && !requestedDate;
+  back.hidden = !archiveRequest;
+  byId("issue-generated").hidden = !activeIssue?.generated;
+  byId("generate-panel").hidden = archiveRequest;
+  byId("quote-empty").hidden = Boolean(quotes.length);
+  byId("issue-actions").hidden = !activeIssue && !archiveRequest;
   title.textContent = activeIssue?.title ?? "";
   title.hidden = !title.textContent;
   body.classList.toggle("issue-body--long", Boolean(activeIssue && (
     activeIssue.text.includes("\n") || issueText(activeIssue).length > 280
   )));
+  body.classList.toggle("issue-body--generated", Boolean(activeIssue?.generated));
 
   if (activeIssue) {
-    if (requestedDate) label.textContent = "Arşivden";
+    if (archiveRequest) label.textContent = "Arşivden";
     else label.textContent = activeIssue.date === today ? "Bugünün metni" : "Son yayımlanan metin";
     const issueDate = new Date(activeIssue.date);
     date.dateTime = activeIssue.date;
@@ -230,15 +271,16 @@ function render() {
     body.replaceChildren(...issueParagraphs(activeIssue));
     if (reading) source.href = `#okuma-${reading.id}`;
   } else {
-    label.textContent = requestedDate ? "Metin bulunamadı" : "Yakında";
-    body.replaceChildren(element("p", "", requestedDate
+    label.textContent = archiveRequest ? "Metin bulunamadı" : "Yakında";
+    body.replaceChildren(element("p", "", archiveRequest
       ? "Bu tarihe ait yayımlanmış bir metin yok."
       : "İlk metin yakında burada."));
   }
 
-  const archive = published.filter(issue => issue.date !== today);
-  byId("archive-list").replaceChildren(...archive.map(archiveEntry));
-  byId("archive-empty").hidden = Boolean(archive.length);
+  archiveCursor = calendarDay(today) - 1;
+  archiveList.replaceChildren();
+  appendArchivePage();
+  renderFeaturedQuote(today);
   for (const { relatedIssue, publishedLink, sample } of noteEntries.values()) {
     if (!relatedIssue) continue;
     const isPublished = relatedIssue.date <= today;
@@ -247,27 +289,45 @@ function render() {
   }
 }
 
-async function copyIssue() {
-  if (!activeIssue) return;
-  const text = [activeIssue.title, issueText(activeIssue)].filter(Boolean).join("\n\n")
-    + `\n— Artakalan, ${dateFormat.format(new Date(activeIssue.date))}`;
-  clearTimeout(copyReset);
+function resetCopy(feedback) {
+  copyRequests.delete(feedback);
+  feedback.textContent = "";
+}
+
+async function copyIssue(issue, feedback, content) {
+  if (!issue) return;
+  const credit = issue.date ? `Artakalan, ${dateFormat.format(new Date(issue.date))}` : "Artakalan";
+  const text = [issue.title, issueText(issue)].filter(Boolean).join("\n\n") + `\n— ${credit}`;
+  const request = {};
+  copyRequests.set(feedback, request);
   try {
     await navigator.clipboard.writeText(text);
-    copy.textContent = "Kopyalandı";
-    status.textContent = "Metin panoya kopyalandı.";
-    copyReset = setTimeout(() => {
-      copy.textContent = "Metni kopyala";
-      status.textContent = "";
-    }, 2200);
+    if (copyRequests.get(feedback) === request) feedback.textContent = "Metin panoya kopyalandı.";
   } catch {
+    if (copyRequests.get(feedback) !== request) return;
     const selection = window.getSelection();
+    if (!selection) return;
     const range = document.createRange();
-    range.selectNodeContents(body);
+    range.selectNodeContents(content);
     selection.removeAllRanges();
     selection.addRange(range);
-    status.textContent = "Metin seçildi. Tarayıcınızın kopyalama komutunu kullanabilirsiniz.";
+    feedback.textContent = "Metin seçildi. Tarayıcınızın kopyalama komutunu kullanabilirsiniz.";
   }
+}
+
+function generateText() {
+  generatedIssue = preview(activeIssue?.scene);
+  generatedText.replaceChildren(
+    element("h3", "", generatedIssue.title),
+    ...issueParagraphs(generatedIssue),
+  );
+  const reading = notesById.get(generatedIssue.reading);
+  const source = byId("generated-source");
+  source.hidden = !reading;
+  if (reading) source.href = `#okuma-${reading.id}`;
+  generate.textContent = "Yeni söz üret";
+  resetCopy(generatedStatus);
+  byId("generated-controls").hidden = false;
 }
 
 notes.append(...readings.map(readingEntry));
@@ -280,11 +340,12 @@ byId("reading-filters").hidden = false;
 periodFilter.addEventListener("change", filterReadings);
 genreFilter.addEventListener("change", filterReadings);
 byId("quote-list").append(...quotes.map(quoteEntry));
-byId("selected-quote-content").append(quoteFigure(quotes[0], true));
-byId("selected-quote").hidden = Boolean(requestedDate);
 render();
 showView();
-copy.addEventListener("click", copyIssue);
+copy.addEventListener("click", () => copyIssue(activeIssue, status, byId("issue-article")));
+generate.addEventListener("click", generateText);
+byId("copy-generated").addEventListener("click", () => copyIssue(generatedIssue, generatedStatus, generatedText));
+archiveMore.addEventListener("click", () => appendArchivePage(true));
 window.addEventListener("hashchange", () => showView(true));
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) render();

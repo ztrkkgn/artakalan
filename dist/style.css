@@ -125,6 +125,7 @@ button { font: inherit; }
   text-transform: uppercase;
 }
 .issue-heading time { color: var(--cover-accent); }
+.issue-generated { color: var(--cover-accent); }
 .issue-title {
   margin-bottom: .7em;
   font: 400 clamp(1.9rem, 4vw, 3.25rem)/1.05 var(--serif);
@@ -162,6 +163,49 @@ button.text-link { margin-left: auto; border: 0; padding: 0; background: transpa
 .feature-cover :focus-visible { outline-color: var(--cover-accent); }
 .copy-status { color: var(--cover-accent); font-size: .875rem; text-align: right; }
 .copy-status:not(:empty) { margin-top: .45rem; }
+
+.generate-panel {
+  margin-top: clamp(1.75rem, 4vw, 3.25rem);
+  padding: clamp(1rem, 3vw, 1.75rem) clamp(1.15rem, 4vw, 2.5rem);
+  border: 1px solid var(--rule);
+}
+.generate-panel header, .generated-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .65rem 1.25rem;
+}
+.generate-panel h2 {
+  font: 400 clamp(1.6rem, 3.5vw, 2.35rem)/1.1 var(--serif);
+  letter-spacing: -.025em;
+}
+.generate-button {
+  min-height: 2.75rem;
+  padding: .55rem .95rem;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--paper);
+  cursor: pointer;
+}
+.generate-button:hover { background: var(--ink); border-color: var(--ink); }
+.generated-text:not(:empty) {
+  max-width: 42ch;
+  margin-top: 1.1rem;
+  font: 400 clamp(1.4rem, 3vw, 2rem)/1.27 var(--serif);
+  text-wrap: pretty;
+}
+.generated-text h3 {
+  margin: 0 0 .4rem;
+  color: var(--muted);
+  font: 650 .875rem/1.4 var(--sans);
+}
+.generated-text p { white-space: pre-line; }
+.generated-text p + p { margin-top: .6em; }
+.generated-text em { color: var(--accent); }
+.generated-controls { margin-top: 1rem; }
+#generated-copy-status { color: var(--muted); font-size: .875rem; text-align: right; }
+#generated-copy-status:not(:empty) { margin-top: .4rem; }
 
 .quote-feature {
   display: grid;
@@ -201,6 +245,7 @@ button.text-link { margin-left: auto; border: 0; padding: 0; background: transpa
 .archive-summary strong { display: block; margin-bottom: .25rem; }
 .archive-row p { font: 400 clamp(1.35rem, 3vw, 1.9rem)/1.2 var(--serif); letter-spacing: -.02em; }
 .archive-row:hover p { text-decoration: underline; text-decoration-color: var(--rule); }
+button.archive-more { margin: 1.5rem 0 0; min-height: 2.75rem; }
 
 .quote-list {
   display: grid;
@@ -338,4 +383,9 @@ button.text-link { margin-left: auto; border: 0; padding: 0; background: transpa
   font-size: clamp(1.14rem, 2.25vw, 1.5rem);
   line-height: 1.48;
   letter-spacing: normal;
+}
+.issue-body--generated {
+  font-size: clamp(1.7rem, 3.4vw, 3.05rem);
+  line-height: 1.19;
+  letter-spacing: -.027em;
 }
