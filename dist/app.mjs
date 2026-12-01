@@ -1,7 +1,11 @@
-import { calendarDay, createPreviewGenerator, dateFromDay } from "./generator.mjs";
+import { calendarDay, dateFromDay } from "./generator.mjs";
 import { issueOn, istanbulDate, issues, publishedOn } from "./issues.mjs";
 import { readings } from "./readings.mjs";
 import { quotes } from "./quotes.mjs";
+import {
+  createWritingBot, normalizeWritingOptions, reviseWritingEnding,
+  writingForms, writingLengths, writingThemes, writingVoices,
+} from "./writing-bot.mjs";
 
 const byId = id => document.getElementById(id);
 const formatDate = options => new Intl.DateTimeFormat("tr-TR", { timeZone: "UTC", ...options });
@@ -27,7 +31,7 @@ const issuesByReading = new Map(issues.filter(issue => issue.reading).map(issue 
 const noteEntries = new Map();
 const quoteEntries = new Map();
 const copyRequests = new WeakMap();
-const preview = createPreviewGenerator();
+const quickWrite = createWritingBot();
 const archivePageSize = 20;
 
 let activeIssue;
@@ -43,9 +47,12 @@ function element(tag, className, content) {
   return node;
 }
 
+function endingSeparator(issue) {
+  return issue.endingSeparator ?? (issue.endingBreak ? "\n\n" : " ");
+}
+
 function issueText(issue) {
-  const separator = issue.endingBreak ? "\n\n" : " ";
-  return issue.ending ? issue.text + separator + issue.ending : issue.text;
+  return issue.ending ? issue.text + endingSeparator(issue) + issue.ending : issue.text;
 }
 
 function issueParagraphs(issue) {
@@ -53,7 +60,7 @@ function issueParagraphs(issue) {
   if (issue.ending) {
     const ending = element("em", "", issue.ending);
     if (issue.endingBreak) paragraphs.push(element("p", "", ending));
-    else paragraphs.at(-1).append(" ", ending);
+    else paragraphs.at(-1).append(endingSeparator(issue), ending);
   }
   return paragraphs;
 }
@@ -316,7 +323,7 @@ async function copyIssue(issue, feedback, content) {
 }
 
 function generateText() {
-  generatedIssue = preview(activeIssue?.scene);
+  generatedIssue = quickWrite({ form: "soz" }, activeIssue?.scene);
   generatedText.replaceChildren(
     element("h3", "", generatedIssue.title),
     ...issueParagraphs(generatedIssue),
@@ -330,6 +337,68 @@ function generateText() {
   byId("generated-controls").hidden = false;
 }
 
+function setupWritingBot() {
+  const write = createWritingBot();
+  const form = byId("writing-form");
+  const theme = byId("writing-theme");
+  const voice = byId("writing-voice");
+  const kind = byId("writing-form-kind");
+  const length = byId("writing-length");
+  const output = byId("writing-output");
+  const controls = byId("writing-controls");
+  const readingLink = byId("writing-source");
+  const rewrite = byId("rewrite-ending");
+  const feedback = byId("writing-status");
+  let draft;
+  let preferredLength = "orta";
+
+  for (const [select, choices] of [[theme, writingThemes], [voice, writingVoices],
+    [kind, writingForms], [length, writingLengths]]) {
+    for (const { id, label } of choices) {
+      const item = element("option", "", label);
+      item.value = id;
+      select.append(item);
+    }
+  }
+
+  function updateLength() {
+    const supported = normalizeWritingOptions({ form: kind.value, length: "uzun" }).length === "uzun";
+    length.disabled = !supported;
+    length.value = supported ? preferredLength : "kisa";
+  }
+
+  function displayDraft(moveFocus) {
+    const title = element("h2", "", draft.title);
+    title.tabIndex = -1;
+    output.replaceChildren(title, ...issueParagraphs(draft));
+    output.hidden = false;
+    controls.hidden = false;
+    const reading = notesById.get(draft.reading);
+    readingLink.hidden = !reading;
+    if (reading) readingLink.href = `#okuma-${reading.id}`;
+    rewrite.hidden = !draft.ending;
+    resetCopy(feedback);
+    if (moveFocus) title.focus();
+  }
+
+  kind.value = "oyku";
+  updateLength();
+  kind.addEventListener("change", updateLength);
+  length.addEventListener("change", () => { preferredLength = length.value; });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    draft = write({ theme: theme.value, voice: voice.value, form: kind.value, length: length.value });
+    displayDraft(true);
+  });
+  rewrite.addEventListener("click", () => {
+    draft = reviseWritingEnding(draft);
+    displayDraft(false);
+    feedback.textContent = "Final yenilendi.";
+  });
+  byId("copy-writing").addEventListener("click", () => copyIssue(draft, feedback, output));
+  form.hidden = false;
+}
+
 notes.append(...readings.map(readingEntry));
 const periods = ["Erken dönem", "Klasik dönem", "19. yüzyıl", "20. yüzyıl", "21. yüzyıl", "Sözlü gelenek"];
 const availablePeriods = new Set(readings.map(reading => reading.period));
@@ -340,6 +409,7 @@ byId("reading-filters").hidden = false;
 periodFilter.addEventListener("change", filterReadings);
 genreFilter.addEventListener("change", filterReadings);
 byId("quote-list").append(...quotes.map(quoteEntry));
+setupWritingBot();
 render();
 showView();
 copy.addEventListener("click", () => copyIssue(activeIssue, status, byId("issue-article")));

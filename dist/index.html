@@ -21,6 +21,7 @@
       <a href="./#arsiv" data-view="arsiv">Arşiv</a>
       <a href="./#alintilar" data-view="alintilar">Alıntılar</a>
       <a href="./#okuma-defteri" data-view="okuma-defteri">Okuma defteri</a>
+      <a href="./#yazi-botu" data-view="yazi-botu">Yazı botu</a>
     </nav>
   </header>
 
@@ -53,7 +54,10 @@
       <section class="generate-panel" id="generate-panel" aria-labelledby="generate-title" hidden>
         <header>
           <h2 id="generate-title">Bir söz daha</h2>
-          <button class="generate-button" id="generate-text" type="button">Söz üret</button>
+          <div class="generate-actions">
+            <a class="text-link" href="./#yazi-botu">Yazı botunu aç</a>
+            <button class="generate-button" id="generate-text" type="button">Söz üret</button>
+          </div>
         </header>
         <article class="generated-text" id="generated-text" aria-live="polite" aria-atomic="true"></article>
         <div class="generated-controls" id="generated-controls" hidden>
@@ -118,6 +122,39 @@
           <li><a href="https://www.servetifunundergisi.com/?hl=tr">Servet-i Fünun arşivi</a></li>
         </ul>
       </details>
+    </section>
+
+    <section class="view writing" id="yazi-botu" aria-labelledby="writing-title">
+      <h1 class="page-title" id="writing-title" tabindex="-1">Yazı botu<span>.</span></h1>
+      <form class="writing-form" id="writing-form" hidden>
+        <div class="writing-options">
+          <label>Tema
+            <select id="writing-theme">
+              <option value="">Herhangi bir tema</option>
+            </select>
+          </label>
+          <label>Anlatıcı
+            <select id="writing-voice">
+              <option value="">Herhangi bir anlatıcı</option>
+            </select>
+          </label>
+          <label>Biçim
+            <select id="writing-form-kind"></select>
+          </label>
+          <label>Uzunluk
+            <select id="writing-length"></select>
+          </label>
+        </div>
+        <button class="generate-button" type="submit">Metin üret</button>
+      </form>
+      <article class="writing-output" id="writing-output" hidden></article>
+      <div class="writing-controls" id="writing-controls" hidden>
+        <a class="text-link" id="writing-source" hidden>Okuma izi</a>
+        <button class="text-link" id="rewrite-ending" type="button" hidden>Finali değiştir</button>
+        <button class="text-link" id="copy-writing" type="button">Metni kopyala</button>
+      </div>
+      <p class="writing-status" id="writing-status" role="status"></p>
+      <noscript><p>Yazı botunu kullanmak için tarayıcınızda JavaScript’i etkinleştirin.</p></noscript>
     </section>
   </main>
 

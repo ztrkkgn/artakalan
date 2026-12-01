@@ -27,26 +27,31 @@ function greatestCommonDivisor(first, second) {
   return first;
 }
 
-function combinationsFor(scene) {
-  const size = scene.beats.reduce((count, beat) => count * beat.length, 1);
+export function variantCombinations(parts) {
+  const size = parts.reduce((count, alternatives) => count * alternatives.length, 1);
   let stride = Math.max(1, Math.floor(size * .618));
   while (greatestCommonDivisor(size, stride) !== 1) stride++;
-  return { ...scene, size, stride };
+  return {
+    size,
+    at(sequence) {
+      let combination = (sequence * stride) % size;
+      return parts.map(alternatives => {
+        const part = alternatives[combination % alternatives.length];
+        combination = Math.floor(combination / alternatives.length);
+        return part;
+      });
+    },
+  };
 }
 
 const compilations = editions.map(edition => ({
   start: edition.start,
-  scenes: edition.scenes.map(combinationsFor),
+  scenes: edition.scenes.map(scene => ({ ...scene, variants: variantCombinations(scene.beats) })),
 }));
 
 function compose(scene, sequence) {
   // Aralarında asal adım, bir sahneye dönüldüğünde farklı parçalar kullanır.
-  let combination = (sequence * scene.stride) % scene.size;
-  const [opening, turn, ending] = scene.beats.map(beat => {
-    const segment = beat[combination % beat.length];
-    combination = Math.floor(combination / beat.length);
-    return segment;
-  });
+  const [opening, turn, ending] = scene.variants.at(sequence);
   const separator = scene.breaks ? "\n\n" : " ";
   return {
     generated: true,
@@ -72,7 +77,7 @@ export function generateDailyIssue(day) {
 export function createPreviewGenerator(random = Math.random) {
   const order = compilations.at(-1).scenes.map(scene => ({
     scene,
-    sequence: Math.floor(random() * scene.size),
+    sequence: Math.floor(random() * scene.variants.size),
   }));
   for (let index = order.length - 1; index > 0; index--) {
     const other = Math.floor(random() * (index + 1));
