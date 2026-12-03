@@ -111,23 +111,58 @@ export function availableReadingOptions(readings, filters = {}, linkedIds = new 
   };
 }
 
-export function filterQuoteList(quotes, filters = {}) {
-  const { genre = "", query = "" } = filters;
+export function filterQuoteList(quotes, filters = {}, savedIds = new Set()) {
+  const { genre = "", query = "", onlySaved = false } = filters;
   return quotes.filter(quote => (
     (!genre || quote.genre === genre)
+    && (!onlySaved || savedIds.has(quote.id))
     && matchesQuery([quote.text, quote.author, quote.work, quote.genre, quote.reference], query)
   ));
 }
 
-export function filterArchiveList(items, filters = {}, readingLabel = () => "") {
-  const { theme = "", query = "" } = filters;
+export function filterArchiveList(items, filters = {}, readingLabel = () => "", savedDates = new Set()) {
+  const { theme = "", query = "", onlySaved = false } = filters;
   return items.filter(issue => (
     (!theme || issue.theme === theme)
+    && (!onlySaved || savedDates.has(issue.date))
     && matchesQuery([
       issue.title, issue.theme, issue.text, issue.ending, issue.teaser, issue.date,
       readingLabel(issue.reading),
     ], query)
   ));
+}
+
+export function toggleSavedItem(list, id) {
+  if (!id) return [...list];
+  const unique = Array.from(new Set(list.filter(Boolean)));
+  return unique.includes(id)
+    ? unique.filter(item => item !== id)
+    : [id, ...unique];
+}
+
+export function parseSavedList(raw) {
+  if (!raw || typeof raw !== "string") return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return Array.from(new Set(parsed.filter(item => typeof item === "string" && item.trim())));
+  } catch {
+    return [];
+  }
+}
+
+export function pickRandomDate(firstDate, today, excludeDate = "", random = Math.random) {
+  const firstDay = calendarDay(firstDate);
+  const todayDay = calendarDay(today);
+  if (!Number.isFinite(firstDay) || !Number.isFinite(todayDay) || firstDay > todayDay) return null;
+  const total = todayDay - firstDay + 1;
+  if (total === 1) return dateFromDay(firstDay);
+  const excludeDay = calendarDay(excludeDate);
+  const hasExcluded = Number.isFinite(excludeDay) && excludeDay >= firstDay && excludeDay <= todayDay;
+  const span = hasExcluded ? total - 1 : total;
+  let pick = firstDay + Math.floor(random() * span);
+  if (hasExcluded && pick >= excludeDay) pick += 1;
+  return dateFromDay(pick);
 }
 
 export function readingIssuesMap(editorialIssues, today, { dailyScenes = [], firstGeneratedDay = Infinity, issueOn } = {}) {

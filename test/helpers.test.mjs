@@ -4,13 +4,15 @@ import { firstGeneratedDay } from "../dist/generator.mjs";
 import {
   adjacentIssueDates, archiveExcerpt, availableReadingOptions, filterArchiveList,
   filterQuoteList, filterReadingList, formatIssueShareText, formatQuoteShareText,
-  isPdfUrl, issueText, matchesQuery, normalizeTurkish, readingIssuesMap,
+  isPdfUrl, issueText, matchesQuery, normalizeTurkish, parseSavedList, pickRandomDate,
+  readingIssuesMap, toggleSavedItem,
 } from "../dist/helpers.mjs";
 import { firstEditorialDate, issueOn, issues, publishedOn } from "../dist/issues.mjs";
 import { quotes } from "../dist/quotes.mjs";
 import { readings } from "../dist/readings.mjs";
 import { scenes } from "../dist/scenes.mjs";
 import { buildAtomFeed, escapeXml } from "../scripts/feed-xml.mjs";
+import { buildSitemapXml } from "../scripts/sitemap-xml.mjs";
 
 test("archiveExcerpt çok paragraflı ve uzun metinlerde çift noktalama üretmez", () => {
   for (const issue of issues) {
@@ -139,4 +141,34 @@ test("buildAtomFeed geçerli ve kaçışlanmış Atom 1.0 XML üretir", () => {
   assert.ok(xml.includes("<id>tag:artakalan,2026-12-01:metin</id>"));
   assert.ok(!xml.includes("2026-12-02"), "gelecek tarihler akışa girmemeli");
   assert.ok(!xml.includes(".…"), "akış özetlerinde çift noktalama olmamalı");
+});
+
+test("yer imleri, rastgele tarih seçimi ve kayıtlı süzgeçler doğru çalışır", () => {
+  assert.deepEqual(toggleSavedItem([], "2026-12-03"), ["2026-12-03"]);
+  assert.deepEqual(toggleSavedItem(["2026-12-03"], "2026-12-03"), []);
+  assert.deepEqual(parseSavedList('["a","b","a",123,""]'), ["a", "b"]);
+  assert.deepEqual(parseSavedList("bozuk-json"), []);
+
+  const picked = pickRandomDate("2026-11-15", "2026-12-03", "2026-12-03", () => 0.99);
+  assert.ok(picked >= "2026-11-15" && picked <= "2026-12-02" && picked !== "2026-12-03");
+  assert.equal(pickRandomDate("2026-12-03", "2026-12-03", "2026-12-03"), "2026-12-03");
+  assert.equal(pickRandomDate("2026-12-05", "2026-12-03"), null);
+
+  const savedDates = new Set(["2026-11-28", "2026-12-03"]);
+  const archiveSaved = filterArchiveList(publishedOn("2026-12-03", 30), { onlySaved: true }, () => "", savedDates);
+  assert.deepEqual(archiveSaved.map(item => item.date), ["2026-12-03", "2026-11-28"]);
+
+  const savedQuoteIds = new Set(["baki", "sait-faik-semaver"]);
+  const quotesSaved = filterQuoteList(quotes, { onlySaved: true }, savedQuoteIds);
+  assert.deepEqual(quotesSaved.map(item => item.id), ["baki", "sait-faik-semaver"]);
+});
+
+test("buildSitemapXml yalnızca yayımlanmış tarihleri içeren geçerli site haritası üretir", () => {
+  const items = publishedOn("2026-12-03", 500);
+  const xml = buildSitemapXml({ items, siteUrl: "https://ztrkkgn.github.io/artakalan/" });
+  assert.ok(xml.startsWith('<?xml version="1.0" encoding="utf-8"?>'));
+  assert.ok(xml.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
+  assert.ok(xml.includes("<loc>https://ztrkkgn.github.io/artakalan/</loc>"));
+  assert.ok(xml.includes("<loc>https://ztrkkgn.github.io/artakalan/?metin=2026-12-03</loc>"));
+  assert.ok(!xml.includes("2026-12-04"), "gelecek tarihler sitemap içine girmemeli");
 });

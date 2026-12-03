@@ -23,7 +23,21 @@
   <title>Artakalan — Bir edebiyat günlüğü</title>
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="icon" type="image/png" href="assets/artakalan.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Artakalan">
   <link rel="alternate" type="application/atom+xml" title="Artakalan" href="feed.xml">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Artakalan",
+      "alternateName": "Artakalan — Bir edebiyat günlüğü",
+      "url": "https://ztrkkgn.github.io/artakalan/",
+      "inLanguage": "tr",
+      "description": "Türk edebiyatından beslenen dijital edebiyat günlüğü. Her gün özgün bir kısa metin, edebiyat alıntıları, okuma defteri ve yazı botu."
+    }
+  </script>
   <script>
     try {
       const savedTheme = localStorage.getItem("artakalan-theme");
@@ -70,6 +84,8 @@
             <a class="text-link" id="issue-source" hidden>Okuma izi</a>
             <a class="text-link" href="./#arsiv" id="archive-back" hidden>Arşive dön</a>
             <div class="issue-action-buttons">
+              <button class="text-link save-toggle" id="save-issue" type="button" aria-pressed="false" hidden>Kaydet</button>
+              <button class="text-link" id="share-issue" type="button" hidden>Paylaş</button>
               <button class="text-link" id="copy-link" type="button" hidden>Bağlantıyı kopyala</button>
               <button class="text-link" id="copy-text" type="button">Metni kopyala</button>
             </div>
@@ -106,6 +122,7 @@
           <h2 id="selected-title">Alıntı seçkisi<span>.</span></h2>
           <div class="quote-feature-links">
             <button class="text-link" id="next-quote" type="button">Başka alıntı</button>
+            <button class="text-link save-toggle" id="save-selected-quote" type="button" aria-pressed="false">Kaydet</button>
             <button class="text-link" id="copy-selected-quote" type="button">Alıntıyı kopyala</button>
             <a class="text-link" href="./#alintilar">Tüm alıntılar</a>
           </div>
@@ -126,7 +143,12 @@
             <option value="">Tüm temalar</option>
           </select>
         </label>
+        <button class="secondary-button filter-action" id="archive-random" type="button">Rastgele metin</button>
         <div class="filter-meta">
+          <label class="checkbox-label">
+            <input id="archive-saved-only" type="checkbox">
+            <span id="archive-saved-label">Yalnızca kaydedilenler</span>
+          </label>
           <span class="filter-count" id="archive-count" role="status"></span>
           <button class="text-link" id="archive-reset" type="button" hidden>Süzgeci temizle</button>
         </div>
@@ -149,6 +171,10 @@
           </select>
         </label>
         <div class="filter-meta">
+          <label class="checkbox-label">
+            <input id="quote-saved-only" type="checkbox">
+            <span id="quote-saved-label">Yalnızca kaydedilenler</span>
+          </label>
           <span class="filter-count" id="quote-count" role="status"></span>
           <button class="text-link" id="quote-reset" type="button" hidden>Süzgeci temizle</button>
         </div>
@@ -238,6 +264,7 @@
         <a class="text-link" id="writing-source" hidden>Okuma izi</a>
         <button class="text-link" id="rewrite-ending" type="button" hidden>Finali değiştir</button>
         <div class="writing-export-actions">
+          <button class="text-link" id="share-writing" type="button" hidden>Paylaş</button>
           <button class="text-link" id="download-writing" type="button">İndir (.txt)</button>
           <button class="text-link" id="copy-writing" type="button">Metni kopyala</button>
         </div>
@@ -245,7 +272,7 @@
       <p class="writing-status" id="writing-status" role="status"></p>
       <section class="writing-history" id="writing-history" aria-labelledby="writing-history-title" hidden>
         <header class="writing-history-head">
-          <h2 id="writing-history-title">Bu oturumdaki taslaklar</h2>
+          <h2 id="writing-history-title">Son taslaklar</h2>
           <button class="text-link" id="clear-history" type="button">Temizle</button>
         </header>
         <ol class="writing-history-list" id="writing-history-list"></ol>
@@ -256,7 +283,10 @@
 
   <footer class="footer frame">
     <span>Türk edebiyatından beslenen bir günlük.</span>
-    <a class="text-link" href="feed.xml">Atom akışı</a>
+    <div class="footer-links">
+      <a class="text-link" href="feed.xml">Atom akışı</a>
+      <a class="text-link" href="sitemap.xml">Site haritası</a>
+    </div>
   </footer>
 </body>
 </html>

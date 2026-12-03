@@ -1,0 +1,25 @@
+{
+  "name": "Artakalan — Bir edebiyat günlüğü",
+  "short_name": "Artakalan",
+  "description": "Türk edebiyatından beslenen dijital edebiyat günlüğü. Her gün özgün bir kısa metin, edebiyat alıntıları, okuma defteri ve yazı botu.",
+  "lang": "tr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f3ea",
+  "theme_color": "#261a23",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/artakalan.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    }
+  ]
+}

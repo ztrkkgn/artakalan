@@ -2,7 +2,8 @@ import { calendarDay, dateFromDay, firstGeneratedDay } from "./generator.mjs";
 import {
   adjacentIssueDates, archiveExcerpt, availableReadingOptions, endingSeparator,
   filterArchiveList, filterQuoteList, filterReadingList, formatIssueShareText,
-  formatQuoteShareText, isPdfUrl, issueText, readingIssuesMap,
+  formatQuoteShareText, isPdfUrl, issueText, parseSavedList, pickRandomDate,
+  readingIssuesMap, toggleSavedItem,
 } from "./helpers.mjs";
 import { firstEditorialDate, issueOn, istanbulDate, issues, publishedOn } from "./issues.mjs";
 import { quotes } from "./quotes.mjs";
@@ -18,26 +19,38 @@ const formatDate = options => new Intl.DateTimeFormat("tr-TR", { timeZone: "UTC"
 const dateFormat = formatDate({ day: "numeric", month: "long", year: "numeric" });
 const siteTitle = "Artakalan — Bir edebiyat günlüğü";
 const themeStorageKey = "artakalan-theme";
+const savedIssuesKey = "artakalan-saved-issues";
+const savedQuotesKey = "artakalan-saved-quotes";
+const draftsStorageKey = "artakalan-drafts";
+const canShare = typeof navigator.share === "function";
 const archivePageSize = 20;
 const archiveSearchLimit = 1500;
 const maxDraftHistory = 8;
 
 const copy = byId("copy-text");
 const copyLinkButton = byId("copy-link");
+const saveIssueButton = byId("save-issue");
+const shareIssueButton = byId("share-issue");
 const status = byId("copy-status");
 const body = byId("issue-body");
 const archiveList = byId("archive-list");
 const archiveMore = byId("archive-more");
 const archiveSearch = byId("archive-search");
 const archiveTheme = byId("archive-theme");
+const archiveSavedOnly = byId("archive-saved-only");
+const archiveSavedLabel = byId("archive-saved-label");
+const archiveRandom = byId("archive-random");
 const archiveCount = byId("archive-count");
 const archiveReset = byId("archive-reset");
 const quoteList = byId("quote-list");
 const quoteSearch = byId("quote-search");
 const quoteGenre = byId("quote-genre");
+const quoteSavedOnly = byId("quote-saved-only");
+const quoteSavedLabel = byId("quote-saved-label");
 const quoteCount = byId("quote-count");
 const quoteReset = byId("quote-reset");
 const quoteCopyLive = byId("quote-copy-live");
+const saveSelectedQuoteButton = byId("save-selected-quote");
 const generate = byId("generate-text");
 const generatedText = byId("generated-text");
 const generatedStatus = byId("generated-copy-status");
@@ -62,6 +75,20 @@ const quoteEntries = new Map();
 const copyRequests = new WeakMap();
 const quickWrite = createWritingBot();
 
+function readSavedSet(key) {
+  try {
+    return new Set(parseSavedList(localStorage.getItem(key)));
+  } catch {
+    return new Set();
+  }
+}
+
+function writeSavedSet(key, set) {
+  try {
+    localStorage.setItem(key, JSON.stringify([...set]));
+  } catch {}
+}
+
 let activeIssue;
 let activeDay;
 let activePanel;
@@ -69,6 +96,8 @@ let archiveCursor;
 let generatedIssue;
 let featuredQuoteIndex = 0;
 let linkedReadingIds = new Set();
+let savedIssues = readSavedSet(savedIssuesKey);
+let savedQuotes = readSavedSet(savedQuotesKey);
 
 function element(tag, className, content) {
   const node = document.createElement(tag);
@@ -185,6 +214,64 @@ function copyIssuePermalink() {
   copyPlainText(permalink, status, null, "Bağlantı panoya kopyalandı.");
 }
 
+async function sharePayload(payload, feedback) {
+  if (!canShare) return;
+  try {
+    await navigator.share(payload);
+  } catch (error) {
+    if (error?.name !== "AbortError") {
+      feedback.textContent = "Paylaşım tamamlanamadı.";
+    }
+  }
+}
+
+function setSaveButtonState(button, isSaved) {
+  button.textContent = isSaved ? "Kaydedildi" : "Kaydet";
+  button.setAttribute("aria-pressed", String(isSaved));
+}
+
+function syncSavedCounters() {
+  archiveSavedLabel.textContent = savedIssues.size
+    ? `Yalnızca kaydedilenler (${savedIssues.size})`
+    : "Yalnızca kaydedilenler";
+  quoteSavedLabel.textContent = savedQuotes.size
+    ? `Yalnızca kaydedilenler (${savedQuotes.size})`
+    : "Yalnızca kaydedilenler";
+}
+
+function syncIssueSaveButton() {
+  const hasDate = Boolean(activeIssue?.date);
+  saveIssueButton.hidden = !hasDate;
+  if (hasDate) setSaveButtonState(saveIssueButton, savedIssues.has(activeIssue.date));
+}
+
+function toggleSavedIssue(date) {
+  if (!date) return;
+  savedIssues = new Set(toggleSavedItem([...savedIssues], date));
+  writeSavedSet(savedIssuesKey, savedIssues);
+  const isSaved = savedIssues.has(date);
+  syncIssueSaveButton();
+  syncSavedCounters();
+  renderArchive();
+  status.textContent = isSaved ? "Metin kaydedilenlere eklendi." : "Metin kaydedilenlerden çıkarıldı.";
+}
+
+function toggleSavedQuote(id, feedbackNode = null) {
+  if (!id) return;
+  savedQuotes = new Set(toggleSavedItem([...savedQuotes], id));
+  writeSavedSet(savedQuotesKey, savedQuotes);
+  const isSaved = savedQuotes.has(id);
+  const card = quoteEntries.get(`alinti-${id}`);
+  if (card?.saveButton) setSaveButtonState(card.saveButton, isSaved);
+  const featured = quotes[featuredQuoteIndex];
+  if (featured?.id === id) setSaveButtonState(saveSelectedQuoteButton, isSaved);
+  syncSavedCounters();
+  if (quoteSavedOnly.checked) filterQuotes();
+  if (feedbackNode) {
+    feedbackNode.textContent = isSaved ? "Alıntı kaydedildi." : "Kaydedilenlerden çıkarıldı.";
+  }
+}
+
 function archiveEntry(issue) {
   const time = element("time", "", formatIssueDate(issue.date));
   time.dateTime = issue.date;
@@ -193,8 +280,9 @@ function archiveEntry(issue) {
   link.href = issueUrl(issue.date);
   const summary = element("div", "archive-summary");
   const reading = notesById.get(issue.reading);
+  const isSaved = savedIssues.has(issue.date);
 
-  if (issue.title || issue.theme || reading || issue.generated) {
+  if (issue.title || issue.theme || reading || issue.generated || isSaved) {
     const meta = element("div", "archive-meta");
     if (issue.title) meta.append(element("strong", "", issue.title));
     if (issue.theme) meta.append(element("span", "archive-badge", issue.theme));
@@ -203,6 +291,7 @@ function archiveEntry(issue) {
       const readingName = reading.author === "Anonim" ? reading.work : reading.author;
       meta.append(element("span", "archive-badge archive-badge--reading", `Okuma izi: ${readingName}`));
     }
+    if (isSaved) meta.append(element("span", "archive-badge archive-badge--saved", "Kaydedildi"));
     summary.append(meta);
   }
 
@@ -242,17 +331,26 @@ function quoteEntry(quote) {
     readingLink.href = `./#okuma-${quote.reading}`;
     actions.append(readingLink);
   }
+  const saveButton = element("button", "text-link save-toggle", "Kaydet");
+  saveButton.type = "button";
+  setSaveButtonState(saveButton, savedQuotes.has(quote.id));
   const copyButton = element("button", "text-link", "Alıntıyı kopyala");
   copyButton.type = "button";
   const copyNote = element("span", "quote-copy-note");
+  saveButton.addEventListener("click", () => {
+    toggleSavedQuote(quote.id);
+    quoteCopyLive.textContent = savedQuotes.has(quote.id)
+      ? `${quote.author} alıntısı kaydedildi.`
+      : `${quote.author} alıntısı kaydedilenlerden çıkarıldı.`;
+  });
   copyButton.addEventListener("click", () => {
     copyPlainText(formatQuoteShareText(quote), copyNote, item.querySelector("blockquote"), "Kopyalandı.");
     quoteCopyLive.textContent = `${quote.author} alıntısı panoya kopyalandı.`;
   });
-  actions.append(copyButton, copyNote);
+  actions.append(saveButton, copyButton, copyNote);
   item.append(actions);
 
-  quoteEntries.set(item.id, { quote, item });
+  quoteEntries.set(item.id, { quote, item, saveButton });
   return item;
 }
 
@@ -355,7 +453,7 @@ function countPublishedArchive(today) {
 }
 
 function isArchiveFiltered() {
-  return Boolean(archiveSearch.value.trim() || archiveTheme.value);
+  return Boolean(archiveSearch.value.trim() || archiveTheme.value || archiveSavedOnly.checked);
 }
 
 function renderArchive() {
@@ -374,17 +472,20 @@ function renderArchive() {
   }
 
   archiveMore.hidden = true;
-  const yesterday = dateFromDay(calendarDay(today) - 1);
-  const allPast = publishedOn(yesterday, archiveSearchLimit);
+  const sourceDate = archiveSavedOnly.checked ? today : dateFromDay(calendarDay(today) - 1);
+  const allPast = publishedOn(sourceDate, archiveSearchLimit);
   const matches = filterArchiveList(allPast, {
     theme: archiveTheme.value,
     query: archiveSearch.value,
-  }, readingLabel);
+    onlySaved: archiveSavedOnly.checked,
+  }, readingLabel, savedIssues);
 
   archiveList.append(...matches.map(archiveEntry));
   archiveCount.textContent = `${matches.length} / ${allPast.length} metin`;
   const empty = byId("archive-empty");
-  empty.textContent = "Bu arama veya tema için arşiv metni bulunamadı.";
+  empty.textContent = archiveSavedOnly.checked && savedIssues.size === 0
+    ? "Henüz kaydedilmiş bir metin yok."
+    : "Bu arama veya süzgeç için arşiv metni bulunamadı.";
   empty.hidden = matches.length > 0;
 }
 
@@ -401,8 +502,11 @@ function appendArchivePage(moveFocus = false) {
 function filterQuotes() {
   const query = quoteSearch.value;
   const genre = quoteGenre.value;
-  const filtered = Boolean(query.trim() || genre);
-  const matchingIds = new Set(filterQuoteList(quotes, { genre, query }).map(quote => `alinti-${quote.id}`));
+  const onlySaved = quoteSavedOnly.checked;
+  const filtered = Boolean(query.trim() || genre || onlySaved);
+  const matchingIds = new Set(
+    filterQuoteList(quotes, { genre, query, onlySaved }, savedQuotes).map(quote => `alinti-${quote.id}`),
+  );
   const visible = [];
 
   for (const [id, { item }] of quoteEntries) {
@@ -423,9 +527,11 @@ function filterQuotes() {
     : `${quotes.length} alıntı`;
 
   const empty = byId("quote-empty");
-  empty.textContent = quotes.length
-    ? "Bu arama veya tür için alıntı bulunamadı."
-    : "Alıntılar yayımlandıkça burada birikecek.";
+  empty.textContent = onlySaved && savedQuotes.size === 0
+    ? "Henüz kaydedilmiş bir alıntı yok."
+    : quotes.length
+      ? "Bu arama veya süzgeç için alıntı bulunamadı."
+      : "Alıntılar yayımlandıkça burada birikecek.";
   empty.hidden = visible.length > 0;
 }
 
@@ -550,6 +656,7 @@ function showView(moveFocus = false) {
   if (quote && quote.item.hidden) {
     quoteSearch.value = "";
     quoteGenre.value = "";
+    quoteSavedOnly.checked = false;
     filterQuotes();
   }
 
@@ -584,8 +691,10 @@ function renderFeaturedQuote(resetToToday = false) {
     featuredQuoteIndex = ((calendarDay(activeDay) % quotes.length) + quotes.length) % quotes.length;
   }
   resetCopy(selectedQuoteStatus);
+  const current = quotes[featuredQuoteIndex];
+  setSaveButtonState(saveSelectedQuoteButton, savedQuotes.has(current.id));
   byId("next-quote").hidden = quotes.length < 2;
-  byId("selected-quote-content").replaceChildren(quoteFigure(quotes[featuredQuoteIndex], true));
+  byId("selected-quote-content").replaceChildren(quoteFigure(current, true));
 }
 
 function renderIssue() {
@@ -615,6 +724,8 @@ function renderIssue() {
   source.hidden = !reading;
   copy.hidden = !activeIssue;
   copyLinkButton.hidden = !activeIssue?.date;
+  shareIssueButton.hidden = !canShare || !activeIssue;
+  syncIssueSaveButton();
   back.hidden = !archiveRequest;
   byId("issue-generated").hidden = !activeIssue?.generated;
   byId("generate-panel").hidden = archiveRequest;
@@ -727,10 +838,29 @@ function setupWritingBot() {
   const historyPanel = byId("writing-history");
   const historyList = byId("writing-history-list");
   const clearHistory = byId("clear-history");
+  const shareWritingButton = byId("share-writing");
+
+  function loadDraftHistory() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(draftsStorageKey) || "[]");
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter(item => item && typeof item.title === "string" && typeof item.text === "string" && typeof item.form === "string")
+        .slice(0, maxDraftHistory);
+    } catch {
+      return [];
+    }
+  }
+
+  function saveDraftHistory() {
+    try {
+      localStorage.setItem(draftsStorageKey, JSON.stringify(draftHistory));
+    } catch {}
+  }
 
   let draft;
   let preferredLength = "orta";
-  let draftHistory = [];
+  let draftHistory = loadDraftHistory();
 
   for (const [select, choices] of [[theme, writingThemes], [voice, writingVoices],
     [kind, writingForms], [length, writingLengths]]) {
@@ -763,7 +893,7 @@ function setupWritingBot() {
   }
 
   function renderHistory() {
-    historyPanel.hidden = draftHistory.length < 2;
+    historyPanel.hidden = draftHistory.length === 0 || (draftHistory.length === 1 && draftHistory[0] === draft);
     if (historyPanel.hidden) return;
     historyList.replaceChildren(...draftHistory.map(entry => {
       const button = element("button", "writing-history-item");
@@ -822,12 +952,15 @@ function setupWritingBot() {
 
   kind.value = "oyku";
   updateLength();
+  shareWritingButton.hidden = !canShare;
+  renderHistory();
   kind.addEventListener("change", updateLength);
   length.addEventListener("change", () => { preferredLength = length.value; });
   form.addEventListener("submit", event => {
     event.preventDefault();
     draft = write({ theme: theme.value, voice: voice.value, form: kind.value, length: length.value });
     draftHistory = [draft, ...draftHistory].slice(0, maxDraftHistory);
+    saveDraftHistory();
     displayDraft(true);
   });
   byId("writing-random").addEventListener("click", () => {
@@ -839,6 +972,7 @@ function setupWritingBot() {
     updateLength();
     draft = write({ theme: theme.value, voice: voice.value, form: kind.value, length: length.value });
     draftHistory = [draft, ...draftHistory].slice(0, maxDraftHistory);
+    saveDraftHistory();
     displayDraft(true);
   });
   rewrite.addEventListener("click", () => {
@@ -846,16 +980,22 @@ function setupWritingBot() {
     const historyIndex = draftHistory.indexOf(draft);
     draft = revised;
     if (historyIndex >= 0) draftHistory[historyIndex] = revised;
+    saveDraftHistory();
     displayDraft(false);
     const { index, total } = writingEndingMeta(draft);
     feedback.textContent = total >= 2 && index > 0
       ? `Final yenilendi (${index}/${total}).`
       : "Final yenilendi.";
   });
+  shareWritingButton.addEventListener("click", () => {
+    if (!draft) return;
+    sharePayload({ title: `${draft.title} — Artakalan`, text: formatIssueShareText(draft) }, feedback);
+  });
   byId("download-writing").addEventListener("click", downloadDraft);
   byId("copy-writing").addEventListener("click", () => copyIssue(draft, feedback, output));
   clearHistory.addEventListener("click", () => {
     draftHistory = draft ? [draft] : [];
+    saveDraftHistory();
     renderHistory();
   });
   form.hidden = false;
@@ -922,9 +1062,11 @@ addFilterOptions(quoteGenre, quotes.map(quote => quote.genre).filter(Boolean)
 byId("quote-filters").hidden = quotes.length === 0;
 quoteSearch.addEventListener("input", filterQuotes);
 quoteGenre.addEventListener("change", filterQuotes);
+quoteSavedOnly.addEventListener("change", filterQuotes);
 quoteReset.addEventListener("click", () => {
   quoteSearch.value = "";
   quoteGenre.value = "";
+  quoteSavedOnly.checked = false;
   filterQuotes();
 });
 filterQuotes();
@@ -932,17 +1074,35 @@ filterQuotes();
 byId("archive-filters").hidden = false;
 archiveSearch.addEventListener("input", renderArchive);
 archiveTheme.addEventListener("change", renderArchive);
+archiveSavedOnly.addEventListener("change", renderArchive);
+archiveRandom.addEventListener("click", () => {
+  const picked = pickRandomDate(firstEditorialDate, activeDay, activeIssue?.date);
+  if (picked) navigate(issueUrl(picked), true);
+});
 archiveReset.addEventListener("click", () => {
   archiveSearch.value = "";
   archiveTheme.value = "";
+  archiveSavedOnly.checked = false;
   renderArchive();
 });
 
+syncSavedCounters();
 setupTheme();
 setupWritingBot();
 render(true);
 showView();
 
+saveIssueButton.addEventListener("click", () => toggleSavedIssue(activeIssue?.date));
+shareIssueButton.addEventListener("click", () => {
+  if (!activeIssue) return;
+  const formatted = activeIssue.date ? formatIssueDate(activeIssue.date) : "";
+  const url = new URL(`?metin=${activeIssue.date}#metin`, window.location.href).href;
+  sharePayload({
+    title: activeIssue.title ? `${activeIssue.title} — Artakalan` : siteTitle,
+    text: formatIssueShareText(activeIssue, formatted),
+    url,
+  }, status);
+});
 copy.addEventListener("click", () => copyIssue(activeIssue, status, byId("issue-article")));
 copyLinkButton.addEventListener("click", copyIssuePermalink);
 generate.addEventListener("click", generateText);
@@ -951,6 +1111,10 @@ byId("next-quote").addEventListener("click", () => {
   if (quotes.length < 2) return;
   featuredQuoteIndex = (featuredQuoteIndex + 1) % quotes.length;
   renderFeaturedQuote(false);
+});
+saveSelectedQuoteButton.addEventListener("click", () => {
+  const current = quotes[featuredQuoteIndex];
+  if (current) toggleSavedQuote(current.id, selectedQuoteStatus);
 });
 byId("copy-selected-quote").addEventListener("click", () => {
   const current = quotes[featuredQuoteIndex];
@@ -982,7 +1146,10 @@ document.addEventListener("click", event => {
   const href = link.getAttribute("href");
   if (!href || href.endsWith(".xml")) return;
   const url = new URL(link.href, window.location.href);
-  if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return;
+  const normalizePath = path => path.replace(/\/index\.html$/, "/");
+  if (url.origin !== window.location.origin || normalizePath(url.pathname) !== normalizePath(window.location.pathname)) {
+    return;
+  }
   if (url.hash === "#icerik") return;
   event.preventDefault();
   navigate(url, true);
@@ -1014,3 +1181,10 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) render();
 });
 setInterval(() => render(), 30_000);
+
+if ("serviceWorker" in navigator
+  && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }, { once: true });
+}

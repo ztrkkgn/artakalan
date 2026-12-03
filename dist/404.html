@@ -90,5 +90,12 @@
     </nav>
   </main>
   <footer class="frame">Türk edebiyatından beslenen bir günlük.</footer>
+  <script>
+    if (!location.pathname.startsWith("/artakalan/")) {
+      for (const link of document.querySelectorAll('a[href^="/artakalan/"]')) {
+        link.setAttribute("href", link.getAttribute("href").replace(/^\/artakalan\//, "/"));
+      }
+    }
+  </script>
 </body>
 </html>

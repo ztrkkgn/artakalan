@@ -13,12 +13,12 @@ python3 -m http.server 8000 --directory dist
 ## Günlük yayın, gezinme ve söz üretimi
 
 - **Bugün** İstanbul takvimini izler. 14 Aralık 2026’ya kadar editoryal takvim, 15 Aralık’tan itibaren otomatik üretim kullanılır. Aynı tarih herkes için aynı metni açar.
-- Metinler arasında sayfa yenilenmeden **Önceki / Sonraki** düğmeleriyle (veya klavyeden `←` / `→` tuşlarıyla) gezilebilir; **Bağlantıyı kopyala** ilgili günün kalıcı adresini panoya kopyalar.
-- **Arşiv** eski yayınları 20’şer gösterir; Türkçe uyumlu arama ve tema süzgeciyle eski metinlerde arama yapılabilir.
-- **Alıntılar** sekmesinde tür süzgeci, arama, alıntı kopyalama ve ilgili eserler için Okuma Defteri bağlantıları yer alır. Ana sayfadaki **Alıntı seçkisi** günlük değişir ve **Başka alıntı** düğmesiyle gezilebilir.
-- **Okuma defteri** kademeli `Dönem × Tür` süzgeçleri, arama ve **Yalnızca metni olanlar** seçeneği sunar.
+- Metinler arasında sayfa yenilenmeden **Önceki / Sonraki** düğmeleriyle (veya klavyeden `←` / `→` tuşlarıyla) gezilebilir; **Bağlantıyı kopyala** ilgili günün kalıcı adresini panoya kopyalar, **Kaydet** metni tarayıcıda yer imlerine ekler, mobilde **Paylaş** yerel paylaşım menüsünü açar.
+- **Arşiv** eski yayınları 20’şer gösterir; Türkçe uyumlu arama, tema süzgeci, **Yalnızca kaydedilenler** ve **Rastgele metin** ile eski metinler keşfedilebilir.
+- **Alıntılar** sekmesinde tür süzgeci, arama, **Kaydet / Yalnızca kaydedilenler**, alıntı kopyalama ve ilgili eserler için Okuma Defteri bağlantıları yer alır. Ana sayfadaki **Alıntı seçkisi** günlük değişir ve **Başka alıntı** düğmesiyle gezilebilir.
+- **Okuma defteri** kademeli `Dönem × Tür` süzgeçleri, arama, **Tümünü aç / kapat** ve **Yalnızca metni olanlar** seçeneği sunar.
 - Ana sayfadaki **Bir söz daha** bölümünden istenen anda Yazı botuyla özlü söz üretilebilir. Bu metinler arşive eklenmez.
-- Üst çubuktaki **Koyu / Açık** düğmesi sistem tercihini izler ve seçimi tarayıcıda saklar. Sayfa ayrıca baskı (`@media print`) için uyarlanmıştır.
+- Üst çubuktaki **Koyu / Açık** düğmesi sistem tercihini izler ve seçimi tarayıcıda saklar. Sayfa ayrıca baskı (`@media print`) ve çevrimdışı okuma (`manifest.webmanifest` + `sw.js`) için uyarlanmıştır.
 
 ## Yazı botu
 
@@ -34,10 +34,12 @@ Bot, sekiz temayı üç anlatıcıyla işleyen 28 özgün sahneye dayanır. Her 
 - İleri tarihli editoryal bir yayın eklemek için `dist/issues.mjs` dosyasına İstanbul saatine göre `YYYY-AA-GG` biçiminde bir kayıt yazın. Kayıtları eskiden yeniye sıralayın. Bu kayıt ilgili tarihteki otomatik metnin önüne geçer.
 - `dist/quotes.mjs` dosyasına alıntıyı, yazar ve eser adını, baskı veya sayfa bilgisini ve kaynak bağlantısını birlikte ekleyin. Eserin Okuma Defteri’nde karşılığı varsa `reading` alanıyla ilişkilendirebilirsiniz. Ana sayfadaki seçki günlük değişir.
 - `dist/readings.mjs` dosyasına eserle ilgili okuma notu ekleyin. Dönem ve tür filtreleri `period` ve `genre` alanlarını kullanır. `passage` alanında okunan bölümü ve kullanılan kaynağı belirtin. Özgün metindeki `reading` alanına notun `id` değerini yazarak metni notla ilişkilendirebilirsiniz.
-- `dist/feed.xml` Atom 1.0 akışını güncellemek için Node.js 20 ve üzeriyle şu komutu çalıştırın (`.github/workflows/pages.yml` iş akışı bunu İstanbul gece yarısından hemen sonra otomatik çalıştırıp `dist/` klasörünü GitHub Pages’e yayınlar):
+- `dist/feed.xml` (Atom 1.0 akışı) ve `dist/sitemap.xml` dosyalarını güncellemek veya dış kaynak bağlantılarını denetlemek için Node.js 20 ve üzeriyle şu komutları çalıştırın (`.github/workflows/pages.yml` günlük akışı ve site haritasını otomatik yenileyip `dist/` klasörünü GitHub Pages’e yayınlar; `.github/workflows/link-check.yml` dış bağlantıları haftalık tarar):
 
 ```sh
 node scripts/build-feed.mjs
+node scripts/build-sitemap.mjs
+node scripts/check-links.mjs
 ```
 
 ## Test

@@ -4,8 +4,9 @@ on:
   push:
     branches: [main]
   schedule:
-    # 21:05 UTC = 00:05 Europe/Istanbul (günlük yayın değişiminden hemen sonra)
-    - cron: "5 21 * * *"
+    # 21:17 UTC = 00:17 TRT (günlük yayın değişimi) ve 04:17 UTC = 07:17 TRT (yedek yenileme)
+    - cron: "17 21 * * *"
+    - cron: "17 4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -32,8 +33,10 @@ jobs:
       - name: Birim testlerini çalıştır
         run: node --test
 
-      - name: Günlük Atom akışını üret
-        run: node scripts/build-feed.mjs
+      - name: Günlük Atom akışı ve site haritasını üret
+        run: |
+          node scripts/build-feed.mjs
+          node scripts/build-sitemap.mjs
 
       - name: GitHub Pages ortamını hazırla
         uses: actions/configure-pages@v5

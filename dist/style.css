@@ -266,6 +266,8 @@ button { font: inherit; }
 button.text-link { margin-left: auto; border: 0; padding: 0; background: transparent; cursor: pointer; }
 .feature-cover .text-link { color: var(--cover-text); text-decoration-color: var(--cover-rule); }
 .feature-cover .text-link:hover { color: var(--cover-accent); }
+.save-toggle[aria-pressed="true"] { color: var(--accent); font-weight: 600; text-decoration-color: currentColor; }
+.feature-cover .save-toggle[aria-pressed="true"] { color: var(--cover-accent); }
 .feature-cover :focus-visible { outline-color: var(--cover-accent); }
 .copy-status { color: var(--cover-accent); font-size: .875rem; text-align: right; }
 .copy-status:not(:empty) { margin-top: .45rem; }
@@ -436,6 +438,12 @@ button.text-link { margin-left: auto; border: 0; padding: 0; background: transpa
   font-weight: 500;
 }
 .archive-badge--reading { color: var(--accent); }
+.archive-badge--saved {
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+}
+.filter-action { flex: 0 0 auto; border-radius: .2rem; }
 .archive-row p { font: 400 clamp(1.35rem, 3vw, 1.9rem)/1.2 var(--serif); letter-spacing: -.02em; }
 .archive-row:hover p { text-decoration: underline; text-decoration-color: var(--rule); }
 button.archive-more { margin: 1.5rem 0 0; min-height: 2.75rem; }
@@ -690,6 +698,12 @@ button.archive-more { margin: 1.5rem 0 0; min-height: 2.75rem; }
   color: var(--muted);
   font: italic 1rem/1.35 var(--serif);
 }
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem 1.25rem;
+}
 .footer .text-link { font-style: normal; }
 
 .issue-body--generated {
@@ -785,7 +799,7 @@ button.archive-more { margin: 1.5rem 0 0; min-height: 2.75rem; }
   .writing-controls,
   .writing-status,
   .writing-history,
-  .footer .text-link {
+  .footer-links {
     display: none !important;
   }
   .frame { width: 100%; }
