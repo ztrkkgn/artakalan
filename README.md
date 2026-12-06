@@ -70,6 +70,8 @@ GitHub Actions otomasyonunu etkinleştirmek için **Repository Settings → Secr
 
 Aynı gün içinde mükerrer paylaşım önbellekle engellenir. **Actions → Günlük X Paylaşımı (@edebiyatartakal) → Run workflow** üzerinden önce `dry_run: true` ile önizleme yapabilir, ardından `dry_run: false` ile canlı paylaşımı test edebilirsiniz.
 
+X profil görselleri (`dist/assets/x-avatar.jpg`, 800×800 ve `dist/assets/x-banner.jpg`, 1500×500) depoda saklanır; `dist/index.html` içindeki `twitter:image` etiketi de geniş kart önizlemeleri için `x-banner.jpg` görselini kullanır.
+
 ## Test
 
 Node.js 20 ve üzeriyle tarih geçişi, arşiv, yardımcı işlevler, veri bütünlüğü ve üretim kontrollerini çalıştırın.
