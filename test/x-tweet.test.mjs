@@ -11,9 +11,12 @@ import {
   MAX_TWEET_LENGTH,
   percentEncode,
   postTweetThread,
+  readXAuth,
   readXCredentials,
+  refreshOAuth2Token,
   tweetWeightedLength,
   X_HANDLE,
+  X_OAUTH2_TOKEN_ENDPOINT,
   X_TWEETS_ENDPOINT,
   X_URL_WEIGHT,
 } from "../scripts/x-tweet.mjs";
@@ -238,5 +241,100 @@ test("postTweetThread zincir yanıtlarını sırayla bağlar ve hatalarda sırla
       }
       return true;
     },
+  );
+});
+
+test("readXAuth OAuth 2.0 yenileme, OAuth 1.0a ve eksik değişkenleri doğru sınıflandırır", () => {
+  const empty = readXAuth({});
+  assert.equal(empty.mode, null);
+  assert.deepEqual(empty.missing, ["X_CLIENT_ID", "X_CLIENT_SECRET", "X_REFRESH_TOKEN"]);
+
+  const oauth2 = readXAuth({
+    X_CLIENT_ID: " cid ",
+    X_CLIENT_SECRET: " csec ",
+    X_REFRESH_TOKEN: " rtok ",
+  });
+  assert.equal(oauth2.mode, "oauth2-refresh");
+  assert.deepEqual(oauth2.credentials, {
+    clientId: "cid",
+    clientSecret: "csec",
+    refreshToken: "rtok",
+  });
+
+  const oauth1 = readXAuth({
+    X_API_KEY: "k",
+    X_API_SECRET: "s",
+    X_ACCESS_TOKEN: "t",
+    X_ACCESS_TOKEN_SECRET: "ts",
+  });
+  assert.equal(oauth1.mode, "oauth1");
+
+  const direct = readXAuth({ X_OAUTH2_ACCESS_TOKEN: " bearer-tok " });
+  assert.equal(direct.mode, "oauth2-token");
+  assert.deepEqual(direct.credentials, { accessToken: "bearer-tok" });
+});
+
+test("refreshOAuth2Token Basic Auth ile yeni erişim ve yenileme jetonu alır", async () => {
+  let captured = null;
+  const mockFetch = async (url, init) => {
+    captured = { url, method: init.method, headers: init.headers, body: init.body };
+    return new Response(JSON.stringify({
+      token_type: "bearer",
+      expires_in: 7200,
+      access_token: "new-access-token",
+      refresh_token: "rotated-refresh-token",
+      scope: "tweet.write tweet.read users.read offline.access",
+    }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+
+  const result = await refreshOAuth2Token({
+    clientId: "client-id",
+    clientSecret: "client-secret",
+    refreshToken: "old-refresh-token",
+    fetchImpl: mockFetch,
+  });
+
+  assert.equal(captured.url, X_OAUTH2_TOKEN_ENDPOINT);
+  assert.equal(captured.method, "POST");
+  assert.equal(
+    captured.headers.Authorization,
+    `Basic ${Buffer.from("client-id:client-secret").toString("base64")}`,
+  );
+  assert.equal(captured.body, "grant_type=refresh_token&refresh_token=old-refresh-token");
+  assert.equal(result.accessToken, "new-access-token");
+  assert.equal(result.refreshToken, "rotated-refresh-token");
+  assert.equal(result.expiresIn, 7200);
+});
+
+test("postTweetThread OAuth 2.0 Bearer jetonuyla zincir paylaşır ve kredi hatasını tanır", async () => {
+  const calls = [];
+  let seq = 500;
+  const mockFetch = async (url, init) => {
+    const id = String(++seq);
+    const body = JSON.parse(init.body);
+    calls.push({ url, headers: init.headers, body });
+    return new Response(JSON.stringify({ data: { id, text: body.text } }), {
+      status: 201,
+      headers: { "content-type": "application/json" },
+    });
+  };
+
+  const result = await postTweetThread(["İlk parça\n\n1/2", "İkinci parça\n\n— Artakalan · 2/2"], {
+    bearerToken: "oauth2-user-token",
+    fetchImpl: mockFetch,
+    delayMs: 0,
+  });
+
+  assert.equal(result.tweets.length, 2);
+  assert.equal(calls[0].headers.Authorization, "Bearer oauth2-user-token");
+  assert.deepEqual(calls[1].body.reply, { in_reply_to_tweet_id: "501" });
+
+  const depletedFetch = async () => new Response(
+    JSON.stringify({ title: "Payment Required", detail: "Insufficient credits balance" }),
+    { status: 402, headers: { "content-type": "application/json" } },
+  );
+  await assert.rejects(
+    () => postTweetThread(["Deneme"], { bearerToken: "oauth2-user-token", fetchImpl: depletedFetch, delayMs: 0 }),
+    error => error.status === 402 && error.isCreditsDepleted === true,
   );
 });

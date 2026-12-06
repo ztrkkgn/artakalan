@@ -5,6 +5,7 @@ import { defaultSiteUrl } from "./feed-xml.mjs";
 export const X_HANDLE = "edebiyatartakal";
 export const X_PROFILE_URL = `https://x.com/${X_HANDLE}`;
 export const X_TWEETS_ENDPOINT = "https://api.x.com/2/tweets";
+export const X_OAUTH2_TOKEN_ENDPOINT = "https://api.x.com/2/oauth2/token";
 export const MAX_TWEET_LENGTH = 280;
 export const X_URL_WEIGHT = 23;
 export const REQUIRED_X_ENV_VARS = [
@@ -12,6 +13,11 @@ export const REQUIRED_X_ENV_VARS = [
   "X_API_SECRET",
   "X_ACCESS_TOKEN",
   "X_ACCESS_TOKEN_SECRET",
+];
+export const REQUIRED_X_OAUTH2_ENV_VARS = [
+  "X_CLIENT_ID",
+  "X_CLIENT_SECRET",
+  "X_REFRESH_TOKEN",
 ];
 
 const turkishDateFormat = new Intl.DateTimeFormat("tr-TR", {
@@ -26,7 +32,8 @@ const urlPattern = /https?:\/\/[^\s]+/giu;
 export function formatTurkishDate(date = "") {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return "";
   const parsed = new Date(`${date}T00:00:00Z`);
-  return Number.isNaN(parsed.getTime()) ? "" : turkishDateFormat.format(parsed);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) return "";
+  return turkishDateFormat.format(parsed);
 }
 
 export function issuePermalink(date, siteUrl = defaultSiteUrl) {
@@ -311,6 +318,48 @@ export function readXCredentials(env = process.env) {
   };
 }
 
+export function readXAuth(env = process.env) {
+  const read = name => String(env?.[name] ?? "").trim();
+
+  const clientId = read("X_CLIENT_ID");
+  const clientSecret = read("X_CLIENT_SECRET");
+  const refreshToken = read("X_REFRESH_TOKEN");
+  if (clientId && refreshToken) {
+    return {
+      mode: "oauth2-refresh",
+      credentials: { clientId, clientSecret, refreshToken },
+      missing: [],
+    };
+  }
+
+  const oauth1 = readXCredentials(env);
+  if (oauth1.credentials) {
+    return {
+      mode: "oauth1",
+      credentials: oauth1.credentials,
+      missing: [],
+    };
+  }
+
+  const directBearer = read("X_OAUTH2_ACCESS_TOKEN");
+  if (directBearer) {
+    return {
+      mode: "oauth2-token",
+      credentials: { accessToken: directBearer },
+      missing: [],
+    };
+  }
+
+  const hasPartialOAuth1 = REQUIRED_X_ENV_VARS.some(name => Boolean(read(name)));
+  const hasPartialOAuth2 = REQUIRED_X_OAUTH2_ENV_VARS.some(name => Boolean(read(name)));
+  if (hasPartialOAuth1 && !hasPartialOAuth2) {
+    return { mode: null, credentials: null, missing: oauth1.missing };
+  }
+
+  const missingOAuth2 = REQUIRED_X_OAUTH2_ENV_VARS.filter(name => !read(name));
+  return { mode: null, credentials: null, missing: missingOAuth2 };
+}
+
 export function buildOAuth1Header({
   method = "POST",
   url,
@@ -361,14 +410,79 @@ export function buildOAuth1Header({
 }
 
 function summarizeXError(status, payload, rawBody) {
-  const detail = payload?.detail || payload?.title || payload?.errors?.[0]?.message || rawBody || "Bilinmeyen hata";
+  const detail = payload?.error_description
+    || payload?.detail
+    || payload?.title
+    || payload?.errors?.[0]?.message
+    || payload?.error
+    || rawBody
+    || "Bilinmeyen hata";
   return `X API isteği başarısız oldu (HTTP ${status}): ${detail}`;
+}
+
+export async function refreshOAuth2Token({
+  clientId,
+  clientSecret = "",
+  refreshToken,
+  tokenEndpoint = X_OAUTH2_TOKEN_ENDPOINT,
+  fetchImpl = fetch,
+}) {
+  if (!clientId || !refreshToken) {
+    throw new Error("OAuth 2.0 yenileme için X_CLIENT_ID ve X_REFRESH_TOKEN gereklidir.");
+  }
+
+  const form = new URLSearchParams({
+    grant_type: "refresh_token",
+    refresh_token: refreshToken,
+  });
+  const headers = {
+    "Content-Type": "application/x-www-form-urlencoded",
+    "User-Agent": "ArtakalanXBot/1.0 (+https://ztrkkgn.github.io/artakalan/)",
+  };
+
+  if (clientSecret) {
+    const basic = Buffer.from(`${clientId}:${clientSecret}`, "utf8").toString("base64");
+    headers.Authorization = `Basic ${basic}`;
+  } else {
+    form.set("client_id", clientId);
+  }
+
+  const response = await fetchImpl(tokenEndpoint, {
+    method: "POST",
+    headers,
+    body: form.toString(),
+  });
+
+  const rawBody = await response.text();
+  let payload = null;
+  try {
+    payload = rawBody ? JSON.parse(rawBody) : null;
+  } catch {}
+
+  if (!response.ok) {
+    const error = new Error(summarizeXError(response.status, payload, rawBody));
+    error.status = response.status;
+    throw error;
+  }
+
+  const accessToken = payload?.access_token;
+  if (!accessToken) {
+    throw new Error("X OAuth 2.0 token yanıtında access_token bulunamadı.");
+  }
+
+  return {
+    accessToken: String(accessToken),
+    refreshToken: payload?.refresh_token ? String(payload.refresh_token) : "",
+    expiresIn: Number(payload?.expires_in) || 0,
+    scope: String(payload?.scope ?? ""),
+  };
 }
 
 export async function postTweet({
   text,
   replyToId = "",
   credentials,
+  bearerToken = "",
   endpoint = X_TWEETS_ENDPOINT,
   fetchImpl = fetch,
   timestamp,
@@ -378,13 +492,15 @@ export async function postTweet({
     ? { text, reply: { in_reply_to_tweet_id: String(replyToId) } }
     : { text };
 
-  const authorization = buildOAuth1Header({
-    method: "POST",
-    url: endpoint,
-    credentials,
-    timestamp,
-    nonce,
-  });
+  const authorization = bearerToken
+    ? `Bearer ${bearerToken}`
+    : buildOAuth1Header({
+      method: "POST",
+      url: endpoint,
+      credentials,
+      timestamp,
+      nonce,
+    });
 
   const response = await fetchImpl(endpoint, {
     method: "POST",
@@ -406,6 +522,7 @@ export async function postTweet({
     const error = new Error(summarizeXError(response.status, payload, rawBody));
     error.status = response.status;
     error.isDuplicate = response.status === 403 && /duplicate/i.test(`${payload?.detail ?? ""} ${rawBody}`);
+    error.isCreditsDepleted = response.status === 402 || /credit|balance|payment/i.test(`${payload?.detail ?? ""} ${rawBody}`);
     throw error;
   }
 
@@ -420,6 +537,7 @@ export async function postTweet({
 export async function postTweetThread(tweets, options = {}) {
   const {
     credentials,
+    bearerToken = "",
     handle = X_HANDLE,
     endpoint = X_TWEETS_ENDPOINT,
     fetchImpl = fetch,
@@ -441,6 +559,7 @@ export async function postTweetThread(tweets, options = {}) {
         text: tweets[index],
         replyToId,
         credentials,
+        bearerToken,
         endpoint,
         fetchImpl,
       });

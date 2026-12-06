@@ -115,6 +115,10 @@ jobs:
         id: post
         if: steps.cache-restore.outputs.cache-hit != 'true'
         env:
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          GH_SECRETS_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
           X_API_KEY: ${{ secrets.X_API_KEY }}
           X_API_SECRET: ${{ secrets.X_API_SECRET }}
           X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
@@ -126,7 +130,7 @@ jobs:
           STATE_FILE: ${{ steps.target.outputs.state_file }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
-          args=(--date "$TARGET_DATE" --state-file "$STATE_FILE")
+          args=(--date "$TARGET_DATE" --state-file "$STATE_FILE" --require-rotation-sink)
           if [ "$DRY_RUN" = "true" ]; then
             args+=(--dry-run)
           elif [ "$EVENT_NAME" = "schedule" ]; then

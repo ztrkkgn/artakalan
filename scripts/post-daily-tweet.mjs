@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { appendFile, mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,7 +7,8 @@ import { defaultSiteUrl } from "./feed-xml.mjs";
 import {
   formatIssueTweets,
   postTweetThread,
-  readXCredentials,
+  readXAuth,
+  refreshOAuth2Token,
   tweetWeightedLength,
   X_HANDLE,
 } from "./x-tweet.mjs";
@@ -39,13 +41,15 @@ function parseArgs(argv = []) {
     siteUrl: readValue("--base-url") || process.env.ARTAKALAN_SITE_URL || defaultSiteUrl,
     handle: (readValue("--handle") || process.env.X_HANDLE || X_HANDLE).replace(/^@/, ""),
     stateFile: readValue("--state-file") || "",
+    refreshTokenFile: readValue("--refresh-token-file") || "",
     includeLink: includeLinkFlag,
     dryRun: hasFlag("--dry-run") || parseBool(process.env.X_DRY_RUN, false),
     skipIfUnconfigured: hasFlag("--skip-if-unconfigured"),
+    requireRotationSink: hasFlag("--require-rotation-sink"),
   };
 }
 
-function buildSummaryMarkdown({ date, issue, tweets, handle, mode, posted = [], missing = [] }) {
+function buildSummaryMarkdown({ date, issue, tweets, handle, mode, posted = [], missing = [], note = "" }) {
   const lines = [
     `## Artakalan — Günlük X Paylaşımı (@${handle})`,
     `- Tarih (İstanbul): **${date}**`,
@@ -56,6 +60,9 @@ function buildSummaryMarkdown({ date, issue, tweets, handle, mode, posted = [], 
 
   if (missing.length > 0) {
     lines.push(`- Eksik GitHub Secrets: \`${missing.join("`, `")}\``);
+  }
+  if (note) {
+    lines.push(`- Not: ${note}`);
   }
 
   if (posted.length > 0) {
@@ -84,6 +91,29 @@ async function writeSummary(markdown) {
   if (process.env.GITHUB_STEP_SUMMARY) {
     await appendFile(process.env.GITHUB_STEP_SUMMARY, markdown, "utf8");
   }
+}
+
+async function persistRotatedRefreshToken(newRefreshToken, { ghSecretsToken, repository, refreshTokenFile }) {
+  if (!newRefreshToken) return;
+
+  if (ghSecretsToken && repository) {
+    execFileSync("gh", ["secret", "set", "X_REFRESH_TOKEN", "--repo", repository], {
+      input: newRefreshToken,
+      env: { ...process.env, GH_TOKEN: ghSecretsToken },
+      stdio: ["pipe", "pipe", "pipe"],
+    });
+    console.log("Yeni X_REFRESH_TOKEN GitHub Secrets üzerinde güvenle güncellendi.");
+    return;
+  }
+
+  if (refreshTokenFile) {
+    await mkdir(dirname(refreshTokenFile), { recursive: true });
+    await writeFile(refreshTokenFile, `${newRefreshToken}\n`, { encoding: "utf8", mode: 0o600 });
+    console.log(`Yeni X_REFRESH_TOKEN yerel dosyaya yazıldı: ${refreshTokenFile}`);
+    return;
+  }
+
+  console.warn("Uyarı: Yeni X_REFRESH_TOKEN döndürüldü ancak kalıcı saklama hedefi (GH_SECRETS_TOKEN veya --refresh-token-file) tanımlı değil.");
 }
 
 async function main() {
@@ -117,9 +147,9 @@ async function main() {
     return;
   }
 
-  const { credentials, missing } = readXCredentials(process.env);
-  if (!credentials) {
-    const message = `Eksik X API sırları: ${missing.join(", ")}. GitHub Repository Settings → Secrets and variables → Actions bölümünden ekleyin.`;
+  const auth = readXAuth(process.env);
+  if (!auth.mode) {
+    const message = `Eksik X API sırları: ${auth.missing.join(", ")}. GitHub Repository Settings → Secrets and variables → Actions bölümünden ekleyin.`;
     await writeGithubOutput("posted", "false");
     await writeSummary(buildSummaryMarkdown({
       date: options.date,
@@ -127,7 +157,7 @@ async function main() {
       tweets,
       handle: options.handle,
       mode: "Atlandı (X API sırları henüz tanımlı değil)",
-      missing,
+      missing: auth.missing,
     }));
 
     if (options.skipIfUnconfigured) {
@@ -137,10 +167,45 @@ async function main() {
     throw new Error(message);
   }
 
-  const result = await postTweetThread(tweets, {
-    credentials,
-    handle: options.handle,
-  });
+  const ghSecretsToken = String(process.env.GH_SECRETS_TOKEN ?? "").trim();
+  const repository = String(process.env.GITHUB_REPOSITORY ?? "").trim();
+  const hasRotationSink = Boolean((ghSecretsToken && repository) || options.refreshTokenFile);
+
+  let postOptions;
+  if (auth.mode === "oauth2-refresh") {
+    if (options.requireRotationSink && !hasRotationSink) {
+      const message = "OAuth 2.0 refresh_token tek kullanımlıktır; mevcut X_REFRESH_TOKEN'ı kaybetmemek için Secrets: Read and write izinli GH_SECRETS_TOKEN sırrı eklenene kadar paylaşım durduruldu.";
+      await writeGithubOutput("posted", "false");
+      await writeSummary(buildSummaryMarkdown({
+        date: options.date,
+        issue,
+        tweets,
+        handle: options.handle,
+        mode: "Atlandı (GH_SECRETS_TOKEN tanımlı değil)",
+        missing: ["GH_SECRETS_TOKEN"],
+        note: message,
+      }));
+      if (options.skipIfUnconfigured) {
+        console.log(`\n::notice::${message}`);
+        return;
+      }
+      throw new Error(message);
+    }
+
+    const tokenSet = await refreshOAuth2Token(auth.credentials);
+    await persistRotatedRefreshToken(tokenSet.refreshToken, {
+      ghSecretsToken,
+      repository,
+      refreshTokenFile: options.refreshTokenFile,
+    });
+    postOptions = { bearerToken: tokenSet.accessToken, handle: options.handle };
+  } else if (auth.mode === "oauth2-token") {
+    postOptions = { bearerToken: auth.credentials.accessToken, handle: options.handle };
+  } else {
+    postOptions = { credentials: auth.credentials, handle: options.handle };
+  }
+
+  const result = await postTweetThread(tweets, postOptions);
 
   console.log("\nX üzerinde paylaşıldı:");
   for (const item of result.tweets) {

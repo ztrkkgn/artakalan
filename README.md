@@ -54,12 +54,14 @@ node scripts/post-daily-tweet.mjs --date 2026-12-15 --dry-run
 node scripts/post-daily-tweet.mjs --date 2026-12-15 --include-link --dry-run
 ```
 
-GitHub Actions otomasyonunu etkinleştirmek için **Repository Settings → Secrets and variables → Actions** altında şu dört Secret değerini (`Read and write` izinli X Developer uygulaması) tanımlayın:
+GitHub Actions otomasyonunu etkinleştirmek için **Repository Settings → Secrets and variables → Actions** altında **OAuth 2.0 (1 Aralık 2026 sonrası yeni X uygulamaları için zorunlu)** sırlarını tanımlayın:
 
-- `X_API_KEY` (Consumer API Key)
-- `X_API_SECRET` (Consumer API Key Secret)
-- `X_ACCESS_TOKEN` (`@edebiyatartakal` Access Token)
-- `X_ACCESS_TOKEN_SECRET` (`@edebiyatartakal` Access Token Secret)
+- `X_CLIENT_ID` (OAuth 2.0 Client ID)
+- `X_CLIENT_SECRET` (OAuth 2.0 Client Secret)
+- `X_REFRESH_TOKEN` (`tweet.write` + `offline.access` izinli Refresh Token)
+- `GH_SECRETS_TOKEN` (yalnızca bu depoda `Secrets: Read and write` izinli Fine-Grained PAT — X her kullanımda `refresh_token`’ı tek kullanımlık olarak yenilediği için yeni token’ı otomatik olarak `X_REFRESH_TOKEN` sırrına geri yazar)
+
+*(Eski / 1 Aralık 2026 öncesi OAuth 1.0a uygulamaları için `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_TOKEN_SECRET` desteği de korunmaktadır.)*
 
 İsteğe bağlı Repository Variables:
 
