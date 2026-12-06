@@ -42,6 +42,32 @@ node scripts/build-sitemap.mjs
 node scripts/check-links.mjs
 ```
 
+## Günlük X paylaşımı (@edebiyatartakal)
+
+`.github/workflows/daily-tweet.yml` iş akışı her gün **20:00 TRT** (`17:00 UTC`) saatinde İstanbul takvimine göre günün Artakalan metnini (`issueOn`) otomatik olarak [@edebiyatartakal](https://x.com/edebiyatartakal) hesabında paylaşır. 280 karakteri aşan metinler cümle ve paragraf bütünlüğü korunarak otomatik zincir (thread) hâlinde yayımlanır.
+
+Yerelde önizleme (X API çağrısı yapmadan) için:
+
+```sh
+node scripts/post-daily-tweet.mjs --dry-run
+node scripts/post-daily-tweet.mjs --date 2026-12-15 --dry-run
+node scripts/post-daily-tweet.mjs --date 2026-12-15 --include-link --dry-run
+```
+
+GitHub Actions otomasyonunu etkinleştirmek için **Repository Settings → Secrets and variables → Actions** altında şu dört Secret değerini (`Read and write` izinli X Developer uygulaması) tanımlayın:
+
+- `X_API_KEY` (Consumer API Key)
+- `X_API_SECRET` (Consumer API Key Secret)
+- `X_ACCESS_TOKEN` (`@edebiyatartakal` Access Token)
+- `X_ACCESS_TOKEN_SECRET` (`@edebiyatartakal` Access Token Secret)
+
+İsteğe bağlı Repository Variables:
+
+- `X_INCLUDE_LINK`: Varsayılan olarak `false` (düz metin paylaşımı, X API kullandıkça öde modelinde daha düşük maliyetlidir). `true` yapıldığında gönderinin veya zincirin son tweetine kalıcı metin bağlantısı (`?metin=YYYY-AA-GG#metin`) eklenir.
+- `X_HANDLE`: Varsayılan `edebiyatartakal`.
+
+Aynı gün içinde mükerrer paylaşım önbellekle engellenir. **Actions → Günlük X Paylaşımı (@edebiyatartakal) → Run workflow** üzerinden önce `dry_run: true` ile önizleme yapabilir, ardından `dry_run: false` ile canlı paylaşımı test edebilirsiniz.
+
 ## Test
 
 Node.js 20 ve üzeriyle tarih geçişi, arşiv, yardımcı işlevler, veri bütünlüğü ve üretim kontrollerini çalıştırın.

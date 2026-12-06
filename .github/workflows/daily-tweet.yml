@@ -1,0 +1,143 @@
+name: Günlük X Paylaşımı (@edebiyatartakal)
+
+on:
+  schedule:
+    # 17:00 UTC = 20:00 TRT (İstanbul)
+    - cron: "0 17 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Yayın tarihi (YYYY-AA-GG; boş bırakılırsa İstanbul bugünü)"
+        required: false
+        type: string
+      dry_run:
+        description: "Yalnızca önizleme yap (X'e gönderme)"
+        required: false
+        default: true
+        type: boolean
+      include_link:
+        description: "Site bağlantısı (?metin=...) eklensin mi?"
+        required: false
+        default: default
+        type: choice
+        options:
+          - default
+          - "true"
+          - "false"
+      force:
+        description: "Aynı gün için daha önce paylaşıldıysa bile yeniden dene"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-x-post
+  cancel-in-progress: false
+
+jobs:
+  post-daily-tweet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Hedef yayın tarihini ve ayarları belirle
+        id: target
+        env:
+          INPUT_DATE: ${{ inputs.date }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_INCLUDE_LINK: ${{ inputs.include_link }}
+          INPUT_FORCE: ${{ inputs.force }}
+          VAR_INCLUDE_LINK: ${{ vars.X_INCLUDE_LINK }}
+          EVENT_NAME: ${{ github.event_name }}
+          RUNNER_TEMP_DIR: ${{ runner.temp }}
+        run: |
+          node --input-type=module -e '
+            import { appendFileSync } from "node:fs";
+            import { join } from "node:path";
+            import { istanbulDate } from "./dist/issues.mjs";
+
+            const inputDate = (process.env.INPUT_DATE || "").trim();
+            const date = inputDate || istanbulDate();
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+              console.error(`Geçersiz tarih biçimi: ${date} (YYYY-AA-GG bekleniyor).`);
+              process.exit(1);
+            }
+
+            const isManual = process.env.EVENT_NAME === "workflow_dispatch";
+            const dryRun = isManual ? process.env.INPUT_DRY_RUN === "true" : false;
+            const force = isManual ? process.env.INPUT_FORCE === "true" : false;
+
+            let includeLink = (process.env.VAR_INCLUDE_LINK || "false").trim() || "false";
+            if (isManual && (process.env.INPUT_INCLUDE_LINK === "true" || process.env.INPUT_INCLUDE_LINK === "false")) {
+              includeLink = process.env.INPUT_INCLUDE_LINK;
+            }
+
+            const stateFile = join(process.env.RUNNER_TEMP_DIR || "/tmp", "x-post-state", `${date}.json`);
+            const out = process.env.GITHUB_OUTPUT;
+            appendFileSync(out, `date=${date}\n`);
+            appendFileSync(out, `dry_run=${dryRun}\n`);
+            appendFileSync(out, `force=${force}\n`);
+            appendFileSync(out, `include_link=${includeLink}\n`);
+            appendFileSync(out, `state_file=${stateFile}\n`);
+          '
+
+      - name: Günlük paylaşım önbelleğini denetle
+        id: cache-restore
+        if: steps.target.outputs.dry_run != 'true' && steps.target.outputs.force != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.target.outputs.state_file }}
+          key: x-daily-post-v1-${{ steps.target.outputs.date }}
+
+      - name: Aynı gün paylaşımı atlandı
+        if: steps.cache-restore.outputs.cache-hit == 'true'
+        env:
+          TARGET_DATE: ${{ steps.target.outputs.date }}
+        run: |
+          echo "Tarih $TARGET_DATE için paylaşım daha önce tamamlandı, yeniden gönderilmedi."
+          {
+            echo "## Artakalan — Günlük X Paylaşımı"
+            echo "- Tarih (İstanbul): **$TARGET_DATE**"
+            echo "- Durum: **Atlandı (bu tarih için paylaşım zaten yapılmış)**"
+            echo "- Yeniden paylaşmak isterseniz \`workflow_dispatch\` üzerinden \`force: true\` seçebilirsiniz."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Günün metnini X üzerinde paylaş
+        id: post
+        if: steps.cache-restore.outputs.cache-hit != 'true'
+        env:
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+          X_HANDLE: ${{ vars.X_HANDLE || 'edebiyatartakal' }}
+          X_INCLUDE_LINK: ${{ steps.target.outputs.include_link }}
+          TARGET_DATE: ${{ steps.target.outputs.date }}
+          DRY_RUN: ${{ steps.target.outputs.dry_run }}
+          STATE_FILE: ${{ steps.target.outputs.state_file }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          args=(--date "$TARGET_DATE" --state-file "$STATE_FILE")
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          elif [ "$EVENT_NAME" = "schedule" ]; then
+            args+=(--skip-if-unconfigured)
+          fi
+          node scripts/post-daily-tweet.mjs "${args[@]}"
+
+      - name: Paylaşım durumunu önbelleğe kaydet
+        if: steps.post.outputs.posted == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ steps.target.outputs.state_file }}
+          key: x-daily-post-v1-${{ steps.target.outputs.date }}

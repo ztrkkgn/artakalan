@@ -1,0 +1,242 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { dateFromDay, firstGeneratedDay } from "../dist/generator.mjs";
+import { issueText } from "../dist/helpers.mjs";
+import { issueOn, issues } from "../dist/issues.mjs";
+import {
+  buildOAuth1Header,
+  formatIssueTweets,
+  formatTurkishDate,
+  issuePermalink,
+  MAX_TWEET_LENGTH,
+  percentEncode,
+  postTweetThread,
+  readXCredentials,
+  tweetWeightedLength,
+  X_HANDLE,
+  X_TWEETS_ENDPOINT,
+  X_URL_WEIGHT,
+} from "../scripts/x-tweet.mjs";
+
+function stripTweetSuffix(tweet, index, total, issue, includeLink) {
+  const formattedDate = formatTurkishDate(issue.date);
+  const credit = formattedDate ? `— Artakalan, ${formattedDate}` : "— Artakalan";
+  const link = includeLink && issue.date ? issuePermalink(issue.date) : "";
+
+  if (total === 1) {
+    const suffixWithGap = link ? `\n\n${credit}\n${link}` : `\n\n${credit}`;
+    const suffixCompact = link ? `\n${credit}\n${link}` : `\n${credit}`;
+    if (tweet.endsWith(suffixWithGap)) return tweet.slice(0, -suffixWithGap.length);
+    if (tweet.endsWith(suffixCompact)) return tweet.slice(0, -suffixCompact.length);
+    assert.fail(`Tek tweet alt bilgisi eşleşmedi: ${tweet}`);
+  }
+
+  if (index < total - 1) {
+    const suffix = `\n\n${index + 1}/${total}`;
+    assert.ok(tweet.endsWith(suffix), `Zincir numarası eşleşmedi (${index + 1}/${total}): ${tweet}`);
+    return tweet.slice(0, -suffix.length);
+  }
+
+  const finalSuffix = link
+    ? `\n\n${credit} · ${total}/${total}\n${link}`
+    : `\n\n${credit} · ${total}/${total}`;
+  assert.ok(tweet.endsWith(finalSuffix), `Son tweet alt bilgisi eşleşmedi: ${tweet}`);
+  return tweet.slice(0, -finalSuffix.length);
+}
+
+test("tweetWeightedLength Türkçe karakterleri, üç noktayı ve URL ağırlığını doğru hesaplar", () => {
+  assert.equal(tweetWeightedLength("Çığırtkan İstanbul — “öykü”"), 27);
+  assert.equal(tweetWeightedLength("devam…"), 7);
+  assert.equal(tweetWeightedLength("📚"), 2);
+  assert.equal(
+    tweetWeightedLength("https://ztrkkgn.github.io/artakalan/?metin=2026-12-06#metin"),
+    X_URL_WEIGHT,
+  );
+  assert.equal(
+    tweetWeightedLength("Artakalan https://ztrkkgn.github.io/artakalan/?metin=2026-12-06#metin"),
+    10 + X_URL_WEIGHT,
+  );
+});
+
+test("formatTurkishDate ve issuePermalink tarih ve kalıcı adresleri doğru biçimlendirir", () => {
+  assert.equal(formatTurkishDate("2026-12-06"), "6 Aralık 2026");
+  assert.equal(formatTurkishDate("2026-11-15"), "15 Kasım 2026");
+  assert.equal(formatTurkishDate("gecersiz"), "");
+  assert.equal(
+    issuePermalink("2026-12-06", "https://ztrkkgn.github.io/artakalan"),
+    "https://ztrkkgn.github.io/artakalan/?metin=2026-12-06#metin",
+  );
+});
+
+test("kısa metinler varsayılan olarak bağlantısız tek tweet olarak biçimlenir", () => {
+  const issue = issueOn("2026-12-06");
+  const tweets = formatIssueTweets(issue);
+  assert.equal(tweets.length, 1);
+  assert.ok(tweetWeightedLength(tweets[0]) <= MAX_TWEET_LENGTH);
+  assert.ok(tweets[0].includes(issueText(issue)));
+  assert.ok(tweets[0].endsWith("— Artakalan, 6 Aralık 2026"));
+  assert.ok(!tweets[0].includes("https://"));
+
+  const withLink = formatIssueTweets(issue, { includeLink: true });
+  assert.equal(withLink.length, 1);
+  assert.ok(tweetWeightedLength(withLink[0]) <= MAX_TWEET_LENGTH);
+  assert.ok(withLink[0].endsWith("https://ztrkkgn.github.io/artakalan/?metin=2026-12-06#metin"));
+});
+
+test("uzun öykü ve diyalog metinleri tam metni koruyan zincirlere bölünür", () => {
+  for (const date of ["2026-11-27", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14"]) {
+    const issue = issueOn(date);
+    const tweets = formatIssueTweets(issue);
+    assert.ok(tweets.length >= 2, `${date} zincir olmalıydı`);
+    for (const tweet of tweets) {
+      assert.ok(tweetWeightedLength(tweet) <= MAX_TWEET_LENGTH, `${date}: ${tweet}`);
+    }
+    const bodyParts = tweets.map((tweet, index) => stripTweetSuffix(tweet, index, tweets.length, issue, false));
+    const reconstructed = bodyParts.join(" ").replace(/\s+/g, " ").trim();
+    const expected = [issue.title, issueText(issue)].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+    assert.equal(reconstructed, expected, `${date} metin bütünlüğü bozuldu`);
+  }
+});
+
+test("tüm editoryal kayıtlar ve ilk yılın 365 günlük üretimi 280 karakter sınırına uyar", () => {
+  const generatedYear = Array.from({ length: 365 }, (_, offset) => issueOn(dateFromDay(firstGeneratedDay + offset)));
+  const allIssues = [...issues, ...generatedYear];
+
+  for (const includeLink of [false, true]) {
+    for (const issue of allIssues) {
+      const tweets = formatIssueTweets(issue, { includeLink });
+      assert.ok(tweets.length >= 1, issue.date);
+
+      for (let index = 0; index < tweets.length; index++) {
+        const tweet = tweets[index];
+        const weight = tweetWeightedLength(tweet);
+        assert.ok(weight > 0 && weight <= MAX_TWEET_LENGTH, `${issue.date} (link=${includeLink}) #${index + 1}: ${weight}`);
+        if (!includeLink) {
+          assert.ok(!tweet.includes("https://"), `${issue.date} beklenmeyen URL içeriyor`);
+        } else if (index < tweets.length - 1) {
+          assert.ok(!tweet.includes("https://"), `${issue.date} URL yalnızca son tweette olmalı`);
+        } else {
+          assert.ok(tweet.includes(issuePermalink(issue.date)), `${issue.date} son tweette URL eksik`);
+        }
+      }
+
+      const stripped = tweets.map((tweet, index) => stripTweetSuffix(tweet, index, tweets.length, issue, includeLink));
+      if (issue.title) {
+        assert.notEqual(stripped[0].trim(), issue.title.trim(), `${issue.date}: başlık yalnız kalmamalı`);
+      }
+      const reconstructed = stripped.join(" ").replace(/\s+/g, " ").trim();
+      const expected = [issue.title, issueText(issue)].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+      assert.equal(reconstructed, expected, `${issue.date} (link=${includeLink}) metin bütünlüğü`);
+    }
+  }
+});
+
+test("percentEncode ve buildOAuth1Header RFC 5849 test vektörüyle birebir eşleşir", () => {
+  assert.equal(percentEncode("a!b'c(d)e*f "), "a%21b%27c%28d%29e%2Af%20");
+
+  const header = buildOAuth1Header({
+    method: "GET",
+    url: "http://photos.example.net/photos?file=vacation.jpg&size=original",
+    credentials: {
+      apiKey: "dpf43f3p2l4k3l03",
+      apiSecret: "kd94hf93k423kf44",
+      accessToken: "nnch734d00sl2jdk",
+      accessTokenSecret: "pfkkdhi9sl3r4s00",
+    },
+    timestamp: "1191242096",
+    nonce: "kllo9940pd9333jh",
+  });
+
+  assert.ok(header.startsWith("OAuth "));
+  assert.ok(header.includes('oauth_signature="tR3%2BTy81lMeYAr%2FFid0kMTYa%2FWM%3D"'));
+  assert.ok(header.includes('oauth_consumer_key="dpf43f3p2l4k3l03"'));
+  assert.ok(header.includes('oauth_token="nnch734d00sl2jdk"'));
+});
+
+test("readXCredentials eksik ortam değişkenlerini raporlar", () => {
+  const empty = readXCredentials({});
+  assert.equal(empty.credentials, null);
+  assert.deepEqual(empty.missing, [
+    "X_API_KEY",
+    "X_API_SECRET",
+    "X_ACCESS_TOKEN",
+    "X_ACCESS_TOKEN_SECRET",
+  ]);
+
+  const partial = readXCredentials({ X_API_KEY: " k1 ", X_ACCESS_TOKEN: "t1" });
+  assert.equal(partial.credentials, null);
+  assert.deepEqual(partial.missing, ["X_API_SECRET", "X_ACCESS_TOKEN_SECRET"]);
+
+  const complete = readXCredentials({
+    X_API_KEY: " k1 ",
+    X_API_SECRET: " s1 ",
+    X_ACCESS_TOKEN: " t1 ",
+    X_ACCESS_TOKEN_SECRET: " ts1 ",
+  });
+  assert.deepEqual(complete.missing, []);
+  assert.deepEqual(complete.credentials, {
+    apiKey: "k1",
+    apiSecret: "s1",
+    accessToken: "t1",
+    accessTokenSecret: "ts1",
+  });
+});
+
+test("postTweetThread zincir yanıtlarını sırayla bağlar ve hatalarda sırları sızdırmaz", async () => {
+  const credentials = {
+    apiKey: "super-secret-api-key",
+    apiSecret: "super-secret-api-secret",
+    accessToken: "super-secret-access-token",
+    accessTokenSecret: "super-secret-access-token-secret",
+  };
+  const calls = [];
+  let counter = 100;
+
+  const mockFetch = async (url, init) => {
+    const id = String(++counter);
+    const parsedBody = JSON.parse(init.body);
+    calls.push({ url, method: init.method, headers: init.headers, body: parsedBody });
+    return new Response(JSON.stringify({ data: { id, text: parsedBody.text } }), {
+      status: 201,
+      headers: { "content-type": "application/json" },
+    });
+  };
+
+  const result = await postTweetThread(["Birinci parça\n\n1/3", "İkinci parça\n\n2/3", "Son parça\n\n— Artakalan · 3/3"], {
+    credentials,
+    handle: `@${X_HANDLE}`,
+    fetchImpl: mockFetch,
+    delayMs: 0,
+  });
+
+  assert.equal(result.handle, X_HANDLE);
+  assert.equal(result.tweets.length, 3);
+  assert.equal(result.tweets[0].url, `https://x.com/${X_HANDLE}/status/101`);
+  assert.equal(result.tweets[2].url, `https://x.com/${X_HANDLE}/status/103`);
+
+  assert.equal(calls.length, 3);
+  assert.equal(calls[0].url, X_TWEETS_ENDPOINT);
+  assert.equal(calls[0].body.reply, undefined);
+  assert.deepEqual(calls[1].body.reply, { in_reply_to_tweet_id: "101" });
+  assert.deepEqual(calls[2].body.reply, { in_reply_to_tweet_id: "102" });
+  for (const call of calls) {
+    assert.ok(call.headers.Authorization.startsWith("OAuth "));
+  }
+
+  const failingFetch = async () => new Response(
+    JSON.stringify({ title: "Forbidden", detail: "You are not allowed to create a Tweet with duplicate content." }),
+    { status: 403, headers: { "content-type": "application/json" } },
+  );
+
+  await assert.rejects(
+    () => postTweetThread(["Yinelenen metin"], { credentials, fetchImpl: failingFetch, delayMs: 0 }),
+    error => {
+      assert.equal(error.status, 403);
+      assert.equal(error.isDuplicate, true);
+      for (const secret of Object.values(credentials)) {
+        assert.ok(!error.message.includes(secret), "Hata mesajı gizli anahtar içermemeli");
+      }
+      return true;
+    },
+  );
+});
