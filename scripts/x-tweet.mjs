@@ -8,6 +8,8 @@ export const X_TWEETS_ENDPOINT = "https://api.x.com/2/tweets";
 export const X_OAUTH2_TOKEN_ENDPOINT = "https://api.x.com/2/oauth2/token";
 export const MAX_TWEET_LENGTH = 280;
 export const X_URL_WEIGHT = 23;
+export const DAILY_POST_TARGET_HOUR_TRT = 20;
+export const DAILY_POST_EARLY_WAIT_MINUTES = 30;
 export const REQUIRED_X_ENV_VARS = [
   "X_API_KEY",
   "X_API_SECRET",
@@ -27,7 +29,72 @@ const turkishDateFormat = new Intl.DateTimeFormat("tr-TR", {
   year: "numeric",
 });
 
+const istanbulClockFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Istanbul",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
 const urlPattern = /https?:\/\/[^\s]+/giu;
+
+export function istanbulClock(now = new Date()) {
+  const instant = now instanceof Date ? now : new Date(now);
+  const parts = Object.fromEntries(
+    istanbulClockFormat.formatToParts(instant).map(({ type, value }) => [type, value]),
+  );
+  const hour = Number(parts.hour) % 24;
+  const minute = Number(parts.minute);
+  const second = Number(parts.second);
+  return {
+    date: `${parts.year}-${parts.month}-${parts.day}`,
+    time: `${String(hour).padStart(2, "0")}:${parts.minute}:${parts.second}`,
+    hour,
+    minute,
+    second,
+    secondsOfDay: hour * 3600 + minute * 60 + second,
+  };
+}
+
+export function evaluateIstanbulPostWindow(now = new Date(), options = {}) {
+  const {
+    targetHour = DAILY_POST_TARGET_HOUR_TRT,
+    targetMinute = 0,
+    earlyWaitMinutes = DAILY_POST_EARLY_WAIT_MINUTES,
+    cutoffHour = 24,
+  } = options;
+
+  const clock = istanbulClock(now);
+  const targetSeconds = targetHour * 3600 + targetMinute * 60;
+  const earlyStartSeconds = targetSeconds - earlyWaitMinutes * 60;
+  const cutoffSeconds = cutoffHour * 3600;
+
+  if (clock.secondsOfDay < earlyStartSeconds || clock.secondsOfDay >= cutoffSeconds) {
+    return {
+      ...clock,
+      action: "skip",
+      waitSeconds: 0,
+    };
+  }
+
+  if (clock.secondsOfDay < targetSeconds) {
+    return {
+      ...clock,
+      action: "wait",
+      waitSeconds: targetSeconds - clock.secondsOfDay,
+    };
+  }
+
+  return {
+    ...clock,
+    action: "post",
+    waitSeconds: 0,
+  };
+}
 
 export function formatTurkishDate(date = "") {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return "";

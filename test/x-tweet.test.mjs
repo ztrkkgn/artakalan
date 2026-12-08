@@ -5,9 +5,13 @@ import { issueText } from "../dist/helpers.mjs";
 import { issueOn, issues } from "../dist/issues.mjs";
 import {
   buildOAuth1Header,
+  DAILY_POST_EARLY_WAIT_MINUTES,
+  DAILY_POST_TARGET_HOUR_TRT,
+  evaluateIstanbulPostWindow,
   formatIssueTweets,
   formatTurkishDate,
   issuePermalink,
+  istanbulClock,
   MAX_TWEET_LENGTH,
   percentEncode,
   postTweetThread,
@@ -337,4 +341,58 @@ test("postTweetThread OAuth 2.0 Bearer jetonuyla zincir paylaşır ve kredi hata
     () => postTweetThread(["Deneme"], { bearerToken: "oauth2-user-token", fetchImpl: depletedFetch, delayMs: 0 }),
     error => error.status === 402 && error.isCreditsDepleted === true,
   );
+});
+
+test("evaluateIstanbulPostWindow gece ve sabah saatlerini atlar, 20:00 TRT akşam penceresini korur", () => {
+  assert.equal(DAILY_POST_TARGET_HOUR_TRT, 20);
+  assert.equal(DAILY_POST_EARLY_WAIT_MINUTES, 30);
+
+  // Gece yarısı 00:00:00 TRT (21:00:00 UTC) -> atla
+  const midnight = evaluateIstanbulPostWindow(new Date("2026-12-08T21:00:00Z"));
+  assert.equal(midnight.date, "2026-12-09");
+  assert.equal(midnight.time, "00:00:00");
+  assert.equal(midnight.action, "skip");
+  assert.equal(midnight.waitSeconds, 0);
+
+  // Gece 02:02:23 TRT -> atla
+  const lateNight = evaluateIstanbulPostWindow(new Date("2026-12-06T23:02:23Z"));
+  assert.equal(lateNight.date, "2026-12-07");
+  assert.equal(lateNight.time, "02:02:23");
+  assert.equal(lateNight.action, "skip");
+
+  // Sabah 08:31:33 TRT -> atla (sabah paylaşımı engellenir)
+  const morning = evaluateIstanbulPostWindow(new Date("2026-12-08T05:31:33Z"));
+  assert.equal(morning.date, "2026-12-08");
+  assert.equal(morning.time, "08:31:33");
+  assert.equal(morning.action, "skip");
+
+  // Pencere öncesi 19:29:59 TRT -> atla
+  const beforeWindow = evaluateIstanbulPostWindow(new Date("2026-12-08T16:29:59Z"));
+  assert.equal(beforeWindow.action, "skip");
+
+  // Erken geliş 19:30:00 TRT -> 30 dakika bekle
+  const earlyEdge = evaluateIstanbulPostWindow(new Date("2026-12-08T16:30:00Z"));
+  assert.equal(earlyEdge.action, "wait");
+  assert.equal(earlyEdge.waitSeconds, 1800);
+
+  // 19:53:00 TRT -> 7 dakika bekleyip tam 20:00:00 TRT'de paylaş
+  const preTarget = evaluateIstanbulPostWindow(new Date("2026-12-08T16:53:00Z"));
+  assert.equal(preTarget.action, "wait");
+  assert.equal(preTarget.waitSeconds, 420);
+
+  // Tam 20:00:00 TRT (17:00:00 UTC) -> hemen paylaş
+  const exactTarget = evaluateIstanbulPostWindow(new Date("2026-12-08T17:00:00Z"));
+  assert.equal(exactTarget.date, "2026-12-08");
+  assert.equal(exactTarget.time, "20:00:00");
+  assert.equal(exactTarget.action, "post");
+  assert.equal(exactTarget.waitSeconds, 0);
+
+  // Akşam 21:13:00 TRT ve 23:59:59 TRT -> hemen paylaş
+  const evening = evaluateIstanbulPostWindow(new Date("2026-12-08T18:13:00Z"));
+  assert.equal(evening.action, "post");
+  const endOfDay = evaluateIstanbulPostWindow(new Date("2026-12-08T20:59:59Z"));
+  assert.equal(endOfDay.date, "2026-12-08");
+  assert.equal(endOfDay.action, "post");
+
+  assert.equal(istanbulClock(new Date("2026-12-08T17:00:00Z")).hour, 20);
 });

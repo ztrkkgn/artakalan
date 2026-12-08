@@ -2,8 +2,16 @@ name: Günlük X Paylaşımı (@edebiyatartakal)
 
 on:
   schedule:
-    # 17:00 UTC = 20:00 TRT (İstanbul)
-    - cron: "0 17 * * *"
+    # Hedef yayın saati: 20:00 TRT (17:00 UTC).
+    # GitHub Actions zamanlanmış görev kuyruğu 5–13 saat gecikebildiği için :00 tepe
+    # dakikası dışında gün içine yayılmış tetikleyiciler kullanılır; gerçek paylaşım
+    # yalnızca İstanbul saatiyle 20:00–23:59 arasında yapılır (19:30–19:59 arasında
+    # gelen çalışma 20:00:00 TRT'ye kadar bekler, sabah/gece gelenler atlanır).
+    - cron: "53 16 * * *"
+    - cron: "37 3,5,7,9,11,13,15 * * *"
+    - cron: "23 18 * * *"
+  repository_dispatch:
+    types: [daily-tweet]
   workflow_dispatch:
     inputs:
       date:
@@ -34,12 +42,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: daily-x-post
+  group: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true && format('daily-x-dry-{0}', github.run_id) || 'daily-x-post' }}
   cancel-in-progress: false
 
 jobs:
   post-daily-tweet:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v4
@@ -49,7 +58,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: Hedef yayın tarihini ve ayarları belirle
+      - name: Hedef yayın tarihini, saat penceresini ve ayarları belirle
         id: target
         env:
           INPUT_DATE: ${{ inputs.date }}
@@ -64,15 +73,24 @@ jobs:
             import { appendFileSync } from "node:fs";
             import { join } from "node:path";
             import { istanbulDate } from "./dist/issues.mjs";
+            import { evaluateIstanbulPostWindow, istanbulClock } from "./scripts/x-tweet.mjs";
+
+            const now = new Date();
+            const isManual = process.env.EVENT_NAME === "workflow_dispatch";
+            const isScheduled = process.env.EVENT_NAME === "schedule";
+
+            const clock = istanbulClock(now);
+            const scheduleWindow = isScheduled
+              ? evaluateIstanbulPostWindow(now)
+              : { ...clock, action: "post", waitSeconds: 0 };
 
             const inputDate = (process.env.INPUT_DATE || "").trim();
-            const date = inputDate || istanbulDate();
+            const date = (isManual && inputDate) ? inputDate : scheduleWindow.date || istanbulDate(now);
             if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
               console.error(`Geçersiz tarih biçimi: ${date} (YYYY-AA-GG bekleniyor).`);
               process.exit(1);
             }
 
-            const isManual = process.env.EVENT_NAME === "workflow_dispatch";
             const dryRun = isManual ? process.env.INPUT_DRY_RUN === "true" : false;
             const force = isManual ? process.env.INPUT_FORCE === "true" : false;
 
@@ -84,36 +102,66 @@ jobs:
             const stateFile = join(process.env.RUNNER_TEMP_DIR || "/tmp", "x-post-state", `${date}.json`);
             const out = process.env.GITHUB_OUTPUT;
             appendFileSync(out, `date=${date}\n`);
+            appendFileSync(out, `istanbul_time=${scheduleWindow.time}\n`);
+            appendFileSync(out, `window_action=${scheduleWindow.action}\n`);
+            appendFileSync(out, `wait_seconds=${scheduleWindow.waitSeconds}\n`);
             appendFileSync(out, `dry_run=${dryRun}\n`);
             appendFileSync(out, `force=${force}\n`);
             appendFileSync(out, `include_link=${includeLink}\n`);
             appendFileSync(out, `state_file=${stateFile}\n`);
           '
 
+      - name: Akşam paylaşım penceresi dışında (atlandı)
+        if: steps.target.outputs.window_action == 'skip'
+        env:
+          TARGET_DATE: ${{ steps.target.outputs.date }}
+          ISTANBUL_TIME: ${{ steps.target.outputs.istanbul_time }}
+        run: |
+          echo "İstanbul saati $ISTANBUL_TIME; planlı paylaşım yalnızca 20:00–23:59 TRT aralığında yapılır, atlandı."
+          {
+            echo "## Artakalan — Günlük X Paylaşımı"
+            echo "- Tarih (İstanbul): **$TARGET_DATE**"
+            echo "- Tetikleme saati (İstanbul): **$ISTANBUL_TIME TRT**"
+            echo "- Durum: **Atlandı (akşam 20:00–23:59 TRT penceresi dışında)**"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Günlük paylaşım önbelleğini denetle
         id: cache-restore
-        if: steps.target.outputs.dry_run != 'true' && steps.target.outputs.force != 'true'
+        if: steps.target.outputs.window_action != 'skip' && steps.target.outputs.dry_run != 'true' && steps.target.outputs.force != 'true'
         uses: actions/cache/restore@v4
         with:
           path: ${{ steps.target.outputs.state_file }}
           key: x-daily-post-v1-${{ steps.target.outputs.date }}
 
       - name: Aynı gün paylaşımı atlandı
-        if: steps.cache-restore.outputs.cache-hit == 'true'
+        if: steps.target.outputs.window_action != 'skip' && steps.cache-restore.outputs.cache-hit == 'true'
         env:
           TARGET_DATE: ${{ steps.target.outputs.date }}
+          ISTANBUL_TIME: ${{ steps.target.outputs.istanbul_time }}
         run: |
           echo "Tarih $TARGET_DATE için paylaşım daha önce tamamlandı, yeniden gönderilmedi."
           {
             echo "## Artakalan — Günlük X Paylaşımı"
             echo "- Tarih (İstanbul): **$TARGET_DATE**"
+            echo "- Tetikleme saati (İstanbul): **$ISTANBUL_TIME TRT**"
             echo "- Durum: **Atlandı (bu tarih için paylaşım zaten yapılmış)**"
             echo "- Yeniden paylaşmak isterseniz \`workflow_dispatch\` üzerinden \`force: true\` seçebilirsiniz."
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: 20:00 TRT paylaşım saatini bekle
+        if: steps.target.outputs.window_action == 'wait' && steps.cache-restore.outputs.cache-hit != 'true'
+        env:
+          ISTANBUL_TIME: ${{ steps.target.outputs.istanbul_time }}
+          WAIT_SECONDS: ${{ steps.target.outputs.wait_seconds }}
+        run: |
+          if [ "$WAIT_SECONDS" -gt 0 ] && [ "$WAIT_SECONDS" -le 1800 ]; then
+            echo "İstanbul saati $ISTANBUL_TIME; tam 20:00:00 TRT için $WAIT_SECONDS saniye bekleniyor..."
+            sleep "$WAIT_SECONDS"
+          fi
+
       - name: Günün metnini X üzerinde paylaş
         id: post
-        if: steps.cache-restore.outputs.cache-hit != 'true'
+        if: steps.target.outputs.window_action != 'skip' && steps.cache-restore.outputs.cache-hit != 'true'
         env:
           X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
           X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
@@ -133,7 +181,7 @@ jobs:
           args=(--date "$TARGET_DATE" --state-file "$STATE_FILE" --require-rotation-sink)
           if [ "$DRY_RUN" = "true" ]; then
             args+=(--dry-run)
-          elif [ "$EVENT_NAME" = "schedule" ]; then
+          elif [ "$EVENT_NAME" = "schedule" ] || [ "$EVENT_NAME" = "repository_dispatch" ]; then
             args+=(--skip-if-unconfigured)
           fi
           node scripts/post-daily-tweet.mjs "${args[@]}"

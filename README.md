@@ -44,7 +44,7 @@ node scripts/check-links.mjs
 
 ## Günlük X paylaşımı (@edebiyatartakal)
 
-`.github/workflows/daily-tweet.yml` iş akışı her gün **20:00 TRT** (`17:00 UTC`) saatinde İstanbul takvimine göre günün Artakalan metnini (`issueOn`) otomatik olarak [@edebiyatartakal](https://x.com/edebiyatartakal) hesabında paylaşır. 280 karakteri aşan metinler cümle ve paragraf bütünlüğü korunarak otomatik zincir (thread) hâlinde yayımlanır.
+`.github/workflows/daily-tweet.yml` iş akışı her gün **20:00 TRT** (`17:00 UTC`) hedefiyle İstanbul takvimine göre günün Artakalan metnini (`issueOn`) otomatik olarak [@edebiyatartakal](https://x.com/edebiyatartakal) hesabında paylaşır. GitHub Actions zamanlanmış görev kuyruğundaki olası saatlik gecikmelere karşı iş akışı gün içine yayılmış `:00` dışı tetikleyiciler ve sıkı bir akşam penceresi kullanır: gece veya sabah saatlerine sarkan tetiklemeler otomatik atlanır, `19:30–19:59 TRT` arasında gelen çalışma tam `20:00:00 TRT`’ye kadar bekler ve planlı paylaşım yalnızca **20:00–23:59 TRT** aralığında yapılır. 280 karakteri aşan metinler cümle ve paragraf bütünlüğü korunarak otomatik zincir (thread) hâlinde yayımlanır. İstenirse harici bir cron servisinden `repository_dispatch` (`event_type: daily-tweet`) ile saniyesi saniyesine tetikleme de yapılabilir.
 
 Yerelde önizleme (X API çağrısı yapmadan) için:
 
